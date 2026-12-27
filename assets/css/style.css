@@ -378,7 +378,10 @@ pre.bibtex {
 .facts p { font-size: 14.5px; color: var(--muted); line-height: 1.5; }
 
 /* ---------- "Read more" cue on publication cards (the whole card is the link) ---------- */
-.pub-more { grid-column: 1 / -1; justify-self: start; font-size: 14px; font-weight: 500; color: var(--muted); }
+.pub-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 2px 0 0; font-size: 14px; font-weight: 500; }
+.pub-links a { position: relative; z-index: 1; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--c-soft); }
+.pub-links a:hover { color: var(--c-ink); border-bottom-color: var(--c); }
+.pub-more { color: var(--muted); }
 .pub:hover .pub-more { color: var(--c-ink); }
 
 @media (max-width: 560px) {

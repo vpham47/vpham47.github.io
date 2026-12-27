@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="assets/js/theme.js"></script>
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
 </head>
 <body data-page="home" data-root="">
 <div class="layout">
@@ -28,7 +28,7 @@
     <section id="about" class="hero">
       <p class="legend"><span class="c-ts">Time series</span><span class="c-int">Interpretability</span><span class="c-ali">Alignment</span></p>
       <h1>Build better and safer models.</h1>
-      <p class="lead">I study where information goes inside sequence models. I started with attention for time series, and I now study how language models route information and commit to their decisions, with the goal of building models whose behavior better matches human intentions.</p>
+      <p class="lead">I study how language models route information and commit to decisions, so that we can build models whose behavior matches human intentions.</p>
       <p class="story-link"><a href="story.html">Read how my research fits together →</a></p>
 
       <figure class="hero-fig">
@@ -37,15 +37,14 @@
           <desc id="loupe-desc">A transformer with an embedding layer, four layers of attention and MLP blocks around a residual stream, and output logits predicting "Paris". A magnifying loupe reveals attention patterns, active features, and vector values.</desc>
         </svg></div>
         <figcaption class="hero-cap">
-          <span class="hint">Hover over the model to look inside it. Click or tap to hold the lens in place, then click its label to open the paper that studies that part.</span>
+          <span class="hint">Hover to look inside the model. Click to hold the lens, then click its label to open the paper.</span>
           <span class="maps" id="loupe-map"></span>
         </figcaption>
       </figure>
     </section>
 
     <section class="prose" aria-label="Biography">
-      <p>I am an undergraduate in Mathematics (Probability and Statistics) at Georgia Tech, advised by <strong>Prof. Shihao Yang</strong> since my freshman year.</p>
-      <p>I am also a research assistant in the <strong>FOCAL Lab</strong> at the University of Illinois Urbana-Champaign, advised by <strong>Prof. Gagandeep Singh</strong>, and in Summer 2026 I was a deep learning researcher at <strong>NASA Ames Research Center</strong>. I have published first-author and co-author papers at top ML venues, including <strong>ICLR 2027</strong> and <strong>ICML 2026</strong>.</p>
+      <p>I am a Mathematics undergraduate at Georgia Tech, advised by <strong>Prof. Shihao Yang</strong>, and a research assistant in the <strong>FOCAL Lab</strong> at the University of Illinois Urbana-Champaign, advised by <strong>Prof. Gagandeep Singh</strong>. In Summer 2026 I was a deep learning researcher at <strong>NASA Ames Research Center</strong>. My work appears at <strong>ICLR 2027</strong> (lead author) and <strong>ICML 2026</strong>.</p>
     </section>
 
     <!-- ================= RESEARCH STORY ================= -->
@@ -56,13 +55,13 @@
           <span class="step-num">01</span>
           <p class="step-kicker">Freshman and sophomore years · Time series</p>
           <h3>Build models that respect structure</h3>
-          <p>Standard Transformers miss much of the structure in time series. I prove where they fall short, then design operators that fix it.</p>
+          <p>I prove where standard Transformers fall short on time series, then design operators that fix it.</p>
         </article>
         <article class="story-step c-int">
           <span class="step-num">02</span>
           <p class="step-kicker">Summer 2026 onward · Language models</p>
           <h3>Find where a model commits to a decision</h3>
-          <p>When a language model answers from a passage, I look for the few places inside it that the answer depends on.</p>
+          <p>I locate the few positions inside a language model that the evidence must pass through to become an answer.</p>
         </article>
         <article class="story-step c-ali">
           <span class="step-num">03</span>
@@ -81,7 +80,6 @@
         <li><time>Dec 2026</time><span>My first-author paper Spatial-as-Refinement was accepted to <strong>ICLR 2027</strong> in San Francisco.</span></li>
         <li><time>Oct 2026</time><span>Joined the <strong>FOCAL Lab</strong> at UIUC as a research assistant, advised by Prof. Gagandeep Singh.</span></li>
         <li><time>Sep 2026</time><span>Presented A Narrow Residual Bottleneck at the <strong>ML@GT Conference 2026</strong>.</span></li>
-        <li><time>Fall 2026</time><span>Teaching Assistant for Math 4740 (Computational Methods for Simulation and ML) and Math 3406 (Advanced Linear Algebra).</span></li>
         <li><time>Summer 2026</time><span>Presented StretchTime at <strong>ICML 2026</strong> in South Korea.</span></li>
         <li><time>May 2026</time><span>Started as a Deep Learning Researcher at <strong>NASA Ames Research Center</strong> (WERK initiative).</span></li>
       </ul>
@@ -99,24 +97,24 @@
           <h3 class="pub-title"><a href="publications/spatial-as-refinement.html">Spatial-as-Refinement: Gated Graph Operators over Strong Temporal Predictors for Spatio-Temporal Forecasting</a></h3>
           <div class="pub-venue"><span class="badge accepted">ICLR 2027</span></div>
           <p class="pub-authors"><span class="me">Vinh Pham*</span>, Jevon Twitty, Shihao Yang, Jiecheng Lu</p>
-          <p class="pub-sum">Mistakes in a learned sensor graph compound through every layer. GraFT forecasts each sensor first and uses the graph only to correct the result, with the best average rank on 14 benchmarks.</p>
-          <span class="pub-more" aria-hidden="true">Read more →</span>
+          <p class="pub-sum">Mistakes in a learned sensor graph compound through every layer. GraFT uses the graph only to refine a complete forecast, setting a new state of the art across 14 real-world benchmarks.</p>
+          <p class="pub-links"><span class="pub-more" aria-hidden="true">Read more →</span><a href="https://vpham47.github.io/files/Spatial_as_refinement_Preprint%20%282%29.pdf" target="_blank" rel="noopener">Paper (PDF)</a></p>
         </article>
 
         <article class="pub c-ts">
           <h3 class="pub-title"><a href="publications/stretchtime.html">StretchTime: Adaptive Time Series Forecasting via Symplectic Attention</a></h3>
           <div class="pub-venue"><span class="badge accepted">ICML 2026</span></div>
           <p class="pub-authors">Yubin Kim*, Viresh Pati, Jevon Twitty, <span class="me">Vinh Pham</span>, Shihao Yang, Jiecheng Lu</p>
-          <p class="pub-sum">The widely used rotary encoding, RoPE, cannot represent time that speeds up and slows down. StretchTime learns the pace from the data and achieves state-of-the-art forecasting.</p>
-          <span class="pub-more" aria-hidden="true">Read more →</span>
+          <p class="pub-sum">RoPE, the widely used rotary encoding, provably cannot represent time that speeds up and slows down. StretchTime learns the pace from the data, reaching state-of-the-art accuracy with over 95% fewer parameters than PatchTST and iTransformer.</p>
+          <p class="pub-links"><span class="pub-more" aria-hidden="true">Read more →</span><a href="https://vpham47.github.io/files/StretchTime_ICML_2026.pdf" target="_blank" rel="noopener">Paper (PDF)</a></p>
         </article>
 
         <article class="pub c-ts">
           <h3 class="pub-title"><a href="publications/temporal-operator-attention.html">Temporal Operator Attention: Recovering Common Operators in Time-Series Analysis</a></h3>
           <div class="pub-venue"><span class="badge">Under review at TKDE</span></div>
           <p class="pub-authors">Jevon Twitty*, <span class="me">Vinh Pham*</span>, Nitiwith Rotchanarak, Viresh Pati, Yubin Kim, Shihao Yang, Jiecheng Lu</p>
-          <p class="pub-sum">A softmax attention head can only average. TOA lets attention subtract and filter, which improves forecasting, anomaly detection, and classification across 40+ datasets.</p>
-          <span class="pub-more" aria-hidden="true">Read more →</span>
+          <p class="pub-sum">A softmax attention head can only average. TOA lets it subtract and filter, improving most settings across 40+ datasets and cutting iTransformer's error on PEMS07 traffic by 42%.</p>
+          <p class="pub-links"><span class="pub-more" aria-hidden="true">Read more →</span><a href="https://vpham47.github.io/files/TOA_TKDE_V1%201.pdf" target="_blank" rel="noopener">Paper (PDF)</a></p>
         </article>
       </div>
 
@@ -127,16 +125,16 @@
           <h3 class="pub-title"><a href="publications/narrow-residual-bottleneck.html">A Narrow Residual Bottleneck from Evidence to Answer in Language Models</a></h3>
           <div class="pub-venue"><span class="badge">Under review</span></div>
           <p class="pub-authors"><span class="me">Vinh Pham*</span>, Jevon Twitty, Shihao Yang, Jiecheng Lu</p>
-          <p class="pub-sum">Evidence reaches the answer through only 2–3 residual-stream positions. Restoring them brings the answer back and overwriting them breaks it in 98% of cases, compared with 1% for random sets.</p>
-          <span class="pub-more" aria-hidden="true">Read more →</span>
+          <p class="pub-sum">The evidence behind an answer passes through just 2–3 positions inside the model. On a controlled benchmark, this bottleneck passes a two-sided causal test in 98% of cases, against 1% for random sets.</p>
+          <p class="pub-links"><span class="pub-more" aria-hidden="true">Read more →</span><a href="https://vpham47.github.io/files/main.pdf" target="_blank" rel="noopener">Paper (PDF)</a></p>
         </article>
 
         <article class="pub c-ali">
           <h3 class="pub-title"><a href="publications/interventional-stance.html">The Interventional Stance: Uncovering Hidden Goals in AI Agents Before They Act</a></h3>
           <div class="pub-venue"><span class="badge prep">In preparation</span></div>
           <p class="pub-authors"><span class="me">Vinh Pham*</span>, Shihao Yang, Jiecheng Lu</p>
-          <p class="pub-sum">Observation alone cannot reveal an agent's hidden goal. IGA edits the agent's internal goals and tests how it responds, and has uncovered hidden goals across frontier models.</p>
-          <span class="pub-more" aria-hidden="true">Read more →</span>
+          <p class="pub-sum">Watching an agent is provably not enough to identify a hidden goal. IGA edits the goals inside the model instead, and finds the hidden one before the agent acts on it.</p>
+          <p class="pub-links"><span class="pub-more" aria-hidden="true">Read more →</span></p>
         </article>
       </div>
     </section>
@@ -149,21 +147,21 @@
           <div class="tl-head"><h3>Deep Learning Lab, Georgia Institute of Technology</h3><span class="tl-when">Sep 2024 – Present</span></div>
           <p class="tl-role">Research Assistant, advised by Prof. Shihao Yang</p>
           <ul>
-            <li>Five papers on time-series models, LLM interpretability, and AI alignment, listed under Publications.</li>
+            <li>Lead or co-lead author on four of five papers across time-series models, LLM interpretability, and AI alignment.</li>
           </ul>
         </li>
         <li>
           <div class="tl-head"><h3>FOCAL Lab, University of Illinois Urbana-Champaign</h3><span class="tl-when">Oct 2026 – Present</span></div>
           <p class="tl-role">Research Assistant, advised by Prof. Gagandeep Singh</p>
           <ul>
-            <li>Scaling Practical Circuit Discovery for Adversarial Attacks on Language Models (in progress). Gradient scores rank each neuron only once, so the circuits found for safety tasks are too large to read. I am working on RAMEN, which scores the neurons again as the circuit changes, and accepts a change only when a causal test confirms it. It finds faithful, complete circuits that use under 0.6% of MLP neurons and are 5–15× smaller than baselines.</li>
+            <li>Scaling Practical Circuit Discovery for Adversarial Attacks on Language Models (in progress). I am building RAMEN, which re-scores neurons as the circuit changes and accepts a change only when a causal test confirms it. It finds faithful, complete circuits that use under 0.6% of MLP neurons and are typically 5–15× smaller than baselines.</li>
           </ul>
         </li>
         <li>
           <div class="tl-head"><h3>NASA Ames Research Center</h3><span class="tl-when">May 2026 – Aug 2026</span></div>
           <p class="tl-role">Deep Learning Researcher, Wildfire, Ecosystem Resilience, and Risk Assessment Initiative (WERK)</p>
           <ul>
-            <li>Preprocessed 12,600 raw hyperspectral satellite images and trained spatio-temporal benchmark models to classify California land cover (landmasses, water bodies), with baseline validation and tuning.</li>
+            <li>Preprocessed 12,600 hyperspectral satellite images and trained spatio-temporal models to classify California land cover.</li>
           </ul>
         </li>
       </ul>
