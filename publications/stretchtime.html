@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StretchTime · Vinh Pham</title>
+  <meta name="description" content="StretchTime lets a Transformer learn how fast time runs in the data, using symplectic positional embeddings. ICML 2026.">
+  <link rel="canonical" href="https://vpham47.github.io/publications/stretchtime.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="StretchTime: Adaptive Time Series Forecasting via Symplectic Attention">
+  <meta property="og:description" content="StretchTime lets a Transformer learn how fast time runs in the data, using symplectic positional embeddings. ICML 2026.">
+  <meta property="og:url" content="https://vpham47.github.io/publications/stretchtime.html">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23000000'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+.demo {--navy:#141414; --gold:#C24B7A; --gold-dark:#A3355F; --gold-soft:#FBEEF3;
+  --slate:#9A9A9A; --slate-dark:#5E5E5E; --ink:#141414; --muted:#5E5E5E; --line:#E6E6E6; --bg:#FFFFFF;
+  --sans:"Inter",ui-sans-serif,system-ui,sans-serif; --serif:Georgia,"Times New Roman",serif;}
+.demo * {box-sizing:border-box}
+.demo {margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.demo .m {font-family:var(--serif);font-style:italic}
+.demo .fig {display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.demo .timeline {padding:14px 10px 6px 6px}
+.demo .timeline svg {display:block;width:100%;height:auto;touch-action:pan-y;cursor:ew-resize}
+.demo .dials {border-top:1px solid var(--line);background:#FAFAFA;display:flex;flex-direction:row}
+.demo .dial {margin:0;padding:14px 18px 16px;flex:1}
+.demo .dial + .dial {border-left:1px solid var(--line)}
+.demo .dial svg {display:block;width:100%;max-width:210px;margin:0 auto;height:auto}
+.demo .dial figcaption {margin-top:2px}
+.demo .dial-name {display:block;font-weight:600;color:var(--navy);font-size:15px}
+.demo .dial-read {display:block;font-size:13.5px;color:var(--muted);line-height:1.45;min-height:2.9em}
+.demo .dial-read b {font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.demo .controls {display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding:16px 2px 0}
+.demo .play {font:inherit;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+.demo .play:hover {background:var(--gold);border-color:var(--gold);color:#fff}
+.demo .play svg {width:12px;height:12px;fill:currentColor}
+.demo .ctl {display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+.demo .ctl label {color:var(--ink);font-weight:500}
+.demo input[type=range] {-webkit-appearance:none;appearance:none;width:220px;height:4px;border-radius:2px;background:linear-gradient(to right,var(--gold) var(--p,75%),var(--line) var(--p,75%));outline:none}
+.demo input[type=range]::-webkit-slider-thumb {-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--navy);cursor:pointer}
+.demo input[type=range]::-moz-range-thumb {width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--navy);cursor:pointer}
+.demo .val {font-variant-numeric:tabular-nums;color:var(--ink);min-width:9ch}
+.demo .hint {font-size:13.5px;color:var(--muted);margin-left:auto}
+.demo :focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+.demo .how {display:grid;grid-template-columns:minmax(0,1fr);gap:26px;margin:40px 0 0;padding:28px 0 0;border-top:1px solid var(--line);list-style:none;counter-reset:s}
+.demo .how li {counter-increment:s;position:relative;padding-left:40px}
+.demo .how li::before {content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold-dark);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center}
+.demo .how h3 {font-size:16px;font-weight:600;color:var(--navy);margin:2px 0 4px}
+.demo .how p {margin:0;font-size:14.5px;color:var(--muted);line-height:1.55}
+.demo .how .eq {margin-top:10px;color:var(--ink);overflow-x:auto;overflow-y:hidden}
+.demo .how .eq svg {display:block;font-size:17px;max-width:none}
+@media (max-width:860px){
+.demo .fig {grid-template-columns:minmax(0,1fr)}
+.demo .dials {border-left:0;border-top:1px solid var(--line);flex-direction:row}
+.demo .dial + .dial {border-top:0;border-left:1px solid var(--line)}
+.demo .hint {margin-left:0;width:100%}
+.demo .how {grid-template-columns:1fr;gap:20px}
+}
+@media (max-width:520px){
+.demo .dial {padding:12px}
+.demo .dial-read {font-size:12.5px}
+.demo input[type=range] {width:160px}
+}
+.demo .timeline {overflow-x:auto}
+@media (max-width:640px){
+.demo .timeline svg {min-width:600px}
+}
+  </style>
+</head>
+<body data-page="paper" data-root="../">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main paper c-ts">
+    <a class="back" href="../index.html#publications">← All publications</a>
+
+    <header class="paper-head">
+      <p class="eyebrow">Time-series / Spatio-temporal Forecasting</p>
+      <h1>StretchTime: Adaptive Time Series Forecasting via Symplectic Attention</h1>
+      <p class="paper-authors">Yubin Kim*, Viresh Pati, Jevon Twitty, <span class="me">Vinh Pham</span>, Shihao Yang, Jiecheng Lu</p>
+      <div class="paper-meta"><span class="badge accepted">ICML 2026</span><span class="paper-note">* lead author</span></div>
+    </header>
+
+    <div class="btns">
+      <a class="btn primary" href="https://vpham47.github.io/files/StretchTime_ICML_2026.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
+      <a class="btn" href="https://icml.cc/virtual/2026/poster/66150" target="_blank" rel="noopener">ICML page</a>
+    </div>
+
+    <section>
+      <h2>Motivation</h2>
+      <p>Real-world rhythms rarely keep the same pace: a financial cycle can take longer than the last one, and a biological rhythm can speed up or slow down. The pattern still comes back, but it takes a different amount of time on each return.</p>
+      <p>Transformers do not notice this, because their positional encodings count every time step as if it covered the same amount of time. Once the pace changes, the model loses track of where it is in the cycle and compares moments that do not match. The goal was to find out exactly what current positional encodings cannot represent, and then build one that learns the pace of time from the data.</p>
+    </section>
+
+    <section>
+      <h2>Contribution</h2>
+      <dl class="contrib">
+        <dt>Theory</dt><dd>The paper proves that RoPE, the widely used rotary encoding, cannot represent time that speeds up and slows down (non-affine temporal warping).</dd>
+        <dt>Method</dt><dd>The paper derives Symplectic Positional Embeddings (SyPE) from Hamiltonian mechanics. They include RoPE as a special case, and they learn from the input how fast time should run.</dd>
+        <dt>Impact</dt><dd>StretchTime, the model built on SyPE, achieves state-of-the-art time-series forecasting with a small number of parameters.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>A fixed clock drifts away from the data. StretchTime learns the pace.</h2>
+      <p class="fig-lead">RoPE counts time at one fixed pace, so it drifts away from the peaks in the data. StretchTime reads the data to set its own clock.</p>
+      <div class="demo">
+
+  <div class="fig" role="group" aria-label="Interactive StretchTime figure">
+    <div class="timeline">
+      <svg id="tl" viewBox="0 0 900 318" role="img" aria-labelledby="tl-t">
+        <title id="tl-t">A stretched periodic signal above two clocks: an evenly ticking index clock used by RoPE, and a learned clock used by StretchTime whose period marks land exactly on the signal peaks.</title>
+      </svg>
+    </div>
+    <div class="dials">
+      <figure class="dial">
+        <svg id="dR" viewBox="0 0 220 196" aria-hidden="true"></svg>
+        <figcaption><span class="dial-name">RoPE</span><span class="dial-read" id="rR"></span></figcaption>
+      </figure>
+      <figure class="dial">
+        <svg id="dS" viewBox="0 0 220 196" aria-hidden="true"></svg>
+        <figcaption><span class="dial-name">StretchTime</span><span class="dial-read" id="rS"></span></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="play" id="play" type="button" aria-pressed="true"><svg viewBox="0 0 12 12" id="pi"><rect x="1" y="1" width="3.5" height="10"/><rect x="7.5" y="1" width="3.5" height="10"/></svg><span id="pl">Pause</span></button>
+    <div class="ctl"><label for="amt">Stretch</label><input type="range" id="amt" min="0" max="0.8" step="0.05" value="0.6"><span class="val" id="amtv"></span></div>
+    <span class="hint">Drag across the signal to move the clock hands. Illustration with synthetic data.</span>
+  </div>
+
+  <ol class="how">
+    <li><h3>Read the local pace</h3><p>A small module looks at each token and decides how far time should move at that step.</p><div class="eq"><svg aria-label="delta tau-hat sub t equals softplus of w transpose h sub t" style="vertical-align: -0.791ex;" xmlns="http://www.w3.org/2000/svg" width="21.882ex" height="2.794ex" role="img" focusable="false" viewBox="0 -885.3 9671.9 1234.8"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M51 0Q46 4 46 7Q46 9 215 357T388 709Q391 716 416 716Q439 716 444 709Q447 705 616 357T786 7Q786 4 781 0H51ZM507 344L384 596L137 92L383 91H630Q630 93 507 344Z"></path></g><g transform="translate(833,0)"><g><g><g><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(306.3,16) translate(-250 0)"><path d="M112 560L249 694L257 686Q387 562 387 560L361 531Q359 532 303 581L250 627L195 580Q182 569 169 557T148 538L140 532Q138 530 125 546L112 560Z"></path></g></g></g><g transform="translate(470,-150) scale(0.707)"><path d="M26 385Q19 392 19 395Q19 399 22 411T27 425Q29 430 36 430T87 431H140L159 511Q162 522 166 540T173 566T179 586T187 603T197 615T211 624T229 626Q247 625 254 615T261 596Q261 589 252 549T232 470L222 433Q222 431 272 431H323Q330 424 330 420Q330 398 317 385H210L174 240Q135 80 135 68Q135 26 162 26Q197 26 230 60T283 144Q285 150 288 151T303 153H307Q322 153 322 145Q322 142 319 133Q314 117 301 95T267 48T216 6T155 -11Q125 -11 98 4T59 56Q57 64 57 83V101L92 241Q127 382 128 383Q128 385 77 385H26Z"></path></g></g><g transform="translate(1886,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(2941.8,0)"><path d="M295 316Q295 356 268 385T190 414Q154 414 128 401Q98 382 98 349Q97 344 98 336T114 312T157 287Q175 282 201 278T245 269T277 256Q294 248 310 236T342 195T359 133Q359 71 321 31T198 -10H190Q138 -10 94 26L86 19L77 10Q71 4 65 -1L54 -11H46H42Q39 -11 33 -5V74V132Q33 153 35 157T45 162H54Q66 162 70 158T75 146T82 119T101 77Q136 26 198 26Q295 26 295 104Q295 133 277 151Q257 175 194 187T111 210Q75 227 54 256T33 318Q33 357 50 384T93 424T143 442T187 447H198Q238 447 268 432L283 424L292 431Q302 440 314 448H322H326Q329 448 335 442V310L329 304H301Q295 310 295 316Z"></path><path d="M28 214Q28 309 93 378T250 448Q340 448 405 380T471 215Q471 120 407 55T250 -10Q153 -10 91 57T28 214ZM250 30Q372 30 372 193V225V250Q372 272 371 288T364 326T348 362T317 390T268 410Q263 411 252 411Q222 411 195 399Q152 377 139 338T126 246V226Q126 130 145 91Q177 30 250 30Z" transform="translate(394,0)"></path><path d="M273 0Q255 3 146 3Q43 3 34 0H26V46H42Q70 46 91 49Q99 52 103 60Q104 62 104 224V385H33V431H104V497L105 564L107 574Q126 639 171 668T266 704Q267 704 275 704T289 705Q330 702 351 679T372 627Q372 604 358 590T321 576T284 590T270 627Q270 647 288 667H284Q280 668 273 668Q245 668 223 647T189 592Q183 572 182 497V431H293V385H185V225Q185 63 186 61T189 57T194 54T199 51T206 49T213 48T222 47T231 47T241 46T251 46H282V0H273Z" transform="translate(894,0)"></path><path d="M27 422Q80 426 109 478T141 600V615H181V431H316V385H181V241Q182 116 182 100T189 68Q203 29 238 29Q282 29 292 100Q293 108 293 146V181H333V146V134Q333 57 291 17Q264 -10 221 -10Q187 -10 162 2T124 33T105 68T98 100Q97 107 97 248V385H18V422H27Z" transform="translate(1200,0)"></path><path d="M36 -148H50Q89 -148 97 -134V-126Q97 -119 97 -107T97 -77T98 -38T98 6T98 55T98 106Q98 140 98 177T98 243T98 296T97 335T97 351Q94 370 83 376T38 385H20V408Q20 431 22 431L32 432Q42 433 61 434T98 436Q115 437 135 438T165 441T176 442H179V416L180 390L188 397Q247 441 326 441Q407 441 464 377T522 216Q522 115 457 52T310 -11Q242 -11 190 33L182 40V-45V-101Q182 -128 184 -134T195 -145Q216 -148 244 -148H260V-194H252L228 -193Q205 -192 178 -192T140 -191Q37 -191 28 -194H20V-148H36ZM424 218Q424 292 390 347T305 402Q234 402 182 337V98Q222 26 294 26Q345 26 384 80T424 218Z" transform="translate(1589,0)"></path><path d="M42 46H56Q95 46 103 60V68Q103 77 103 91T103 124T104 167T104 217T104 272T104 329Q104 366 104 407T104 482T104 542T103 586T103 603Q100 622 89 628T44 637H26V660Q26 683 28 683L38 684Q48 685 67 686T104 688Q121 689 141 690T171 693T182 694H185V379Q185 62 186 60Q190 52 198 49Q219 46 247 46H263V0H255L232 1Q209 2 183 2T145 3T107 3T57 1L34 0H26V46H42Z" transform="translate(2145,0)"></path><path d="M383 58Q327 -10 256 -10H249Q124 -10 105 89Q104 96 103 226Q102 335 102 348T96 369Q86 385 36 385H25V408Q25 431 27 431L38 432Q48 433 67 434T105 436Q122 437 142 438T172 441T184 442H187V261Q188 77 190 64Q193 49 204 40Q224 26 264 26Q290 26 311 35T343 58T363 90T375 120T379 144Q379 145 379 161T380 201T380 248V315Q380 361 370 372T320 385H302V431Q304 431 378 436T457 442H464V264Q464 84 465 81Q468 61 479 55T524 46H542V0Q540 0 467 -5T390 -11H383V58Z" transform="translate(2423,0)"></path><path d="M295 316Q295 356 268 385T190 414Q154 414 128 401Q98 382 98 349Q97 344 98 336T114 312T157 287Q175 282 201 278T245 269T277 256Q294 248 310 236T342 195T359 133Q359 71 321 31T198 -10H190Q138 -10 94 26L86 19L77 10Q71 4 65 -1L54 -11H46H42Q39 -11 33 -5V74V132Q33 153 35 157T45 162H54Q66 162 70 158T75 146T82 119T101 77Q136 26 198 26Q295 26 295 104Q295 133 277 151Q257 175 194 187T111 210Q75 227 54 256T33 318Q33 357 50 384T93 424T143 442T187 447H198Q238 447 268 432L283 424L292 431Q302 440 314 448H322H326Q329 448 335 442V310L329 304H301Q295 310 295 316Z" transform="translate(2979,0)"></path></g><g transform="translate(6314.8,0)"><g></g></g><g transform="translate(6314.5,0)"><g transform="translate(0 -0.5)"><path d="M152 251Q152 646 388 850H416Q422 844 422 841Q422 837 403 816T357 753T302 649T255 482T236 250Q236 124 255 19T301 -147T356 -251T403 -315T422 -340Q422 -343 416 -349H388Q359 -325 332 -296T271 -213T212 -97T170 56T152 251Z"></path></g><g transform="translate(458,0)"><g><g><path d="M624 444Q636 441 722 441Q797 441 800 444H805V382H741L593 11Q592 10 590 8T586 4T584 2T581 0T579 -2T575 -3T571 -3T567 -4T561 -4T553 -4H542Q525 -4 518 6T490 70Q474 110 463 137L415 257L367 137Q357 111 341 72Q320 17 313 7T289 -4H277Q259 -4 253 -2T238 11L90 382H25V444H32Q47 441 140 441Q243 441 261 444H270V382H222L310 164L382 342L366 382H303V444H310Q322 441 407 441Q508 441 523 444H531V382H506Q481 382 481 380Q482 376 529 259T577 142L674 382H617V444H624Z"></path></g></g><g transform="translate(864,413) scale(0.707)"><g><path d="M55 642T55 648T59 659T66 666T71 668H708Q723 660 723 648T708 628H409V15Q402 2 391 0Q387 0 384 1T379 3T375 6T373 9T371 13T369 16V628H71Q70 628 67 630T59 637Z"></path></g></g><g transform="translate(864,-247) scale(0.707)"><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g></g><g transform="translate(1922.1,0)"><g><g><path d="M40 686L131 690Q222 694 223 694H229V533L230 372L238 381Q248 394 264 407T317 435T398 450Q428 450 448 447T491 434T529 402T551 346Q553 335 554 198V62H623V0H614Q596 3 489 3Q374 3 365 0H356V62H425V194V275Q425 348 416 373T371 399Q326 399 288 370T238 290Q236 281 235 171V62H304V0H295Q277 3 171 3Q64 3 46 0H37V62H106V332Q106 387 106 453T107 534Q107 593 105 605T91 620Q77 624 50 624H37V686H40Z"></path></g></g><g transform="translate(672,-150) scale(0.707)"><path d="M26 385Q19 392 19 395Q19 399 22 411T27 425Q29 430 36 430T87 431H140L159 511Q162 522 166 540T173 566T179 586T187 603T197 615T211 624T229 626Q247 625 254 615T261 596Q261 589 252 549T232 470L222 433Q222 431 272 431H323Q330 424 330 420Q330 398 317 385H210L174 240Q135 80 135 68Q135 26 162 26Q197 26 230 60T283 144Q285 150 288 151T303 153H307Q322 153 322 145Q322 142 319 133Q314 117 301 95T267 48T216 6T155 -11Q125 -11 98 4T59 56Q57 64 57 83V101L92 241Q127 382 128 383Q128 385 77 385H26Z"></path></g></g><g transform="translate(2899.4,0) translate(0 -0.5)"><path d="M305 251Q305 -145 69 -349H56Q43 -349 39 -347T35 -338Q37 -333 60 -307T108 -239T160 -136T204 27T221 250T204 473T160 636T108 740T60 807T35 839Q35 850 50 850H56H69Q197 743 256 566Q305 425 305 251Z"></path></g></g></g></g></svg></div></li>
+    <li><h3>Run a learned clock</h3><p>Adding up the steps gives a learned time, which runs fast where the rhythm is fast and slow where it is slow.</p><div class="eq"><svg aria-label="tau-hat sub m equals the sum of delta tau-hat sub i for i from 1 to m" style="vertical-align: -2.819ex;" xmlns="http://www.w3.org/2000/svg" width="12.855ex" height="6.354ex" role="img" focusable="false" viewBox="0 -1562.5 5682 2808.5"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><g><g><g><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(306.3,16) translate(-250 0)"><path d="M112 560L249 694L257 686Q387 562 387 560L361 531Q359 532 303 581L250 627L195 580Q182 569 169 557T148 538L140 532Q138 530 125 546L112 560Z"></path></g></g></g><g transform="translate(470,-150) scale(0.707)"><path d="M21 287Q22 293 24 303T36 341T56 388T88 425T132 442T175 435T205 417T221 395T229 376L231 369Q231 367 232 367L243 378Q303 442 384 442Q401 442 415 440T441 433T460 423T475 411T485 398T493 385T497 373T500 364T502 357L510 367Q573 442 659 442Q713 442 746 415T780 336Q780 285 742 178T704 50Q705 36 709 31T724 26Q752 26 776 56T815 138Q818 149 821 151T837 153Q857 153 857 145Q857 144 853 130Q845 101 831 73T785 17T716 -10Q669 -10 648 17T627 73Q627 92 663 193T700 345Q700 404 656 404H651Q565 404 506 303L499 291L466 157Q433 26 428 16Q415 -11 385 -11Q372 -11 364 -4T353 8T350 18Q350 29 384 161L420 307Q423 322 423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 181Q151 335 151 342Q154 357 154 369Q154 405 129 405Q107 405 92 377T69 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path></g></g><g transform="translate(1418.6,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(2474.4,0)"><g><path d="M60 948Q63 950 665 950H1267L1325 815Q1384 677 1388 669H1348L1341 683Q1320 724 1285 761Q1235 809 1174 838T1033 881T882 898T699 902H574H543H251L259 891Q722 258 724 252Q725 250 724 246Q721 243 460 -56L196 -356Q196 -357 407 -357Q459 -357 548 -357T676 -358Q812 -358 896 -353T1063 -332T1204 -283T1307 -196Q1328 -170 1348 -124H1388Q1388 -125 1381 -145T1356 -210T1325 -294L1267 -449L666 -450Q64 -450 61 -448Q55 -446 55 -439Q55 -437 57 -433L590 177Q590 178 557 222T452 366T322 544L56 909L55 924Q55 945 60 948Z"></path></g><g transform="translate(148.2,-1087.9) scale(0.707)"><g><path d="M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z"></path></g><g transform="translate(345,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(1123,0)"><path d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g></g><g transform="translate(411.6,1150) scale(0.707)"><g><path d="M21 287Q22 293 24 303T36 341T56 388T88 425T132 442T175 435T205 417T221 395T229 376L231 369Q231 367 232 367L243 378Q303 442 384 442Q401 442 415 440T441 433T460 423T475 411T485 398T493 385T497 373T500 364T502 357L510 367Q573 442 659 442Q713 442 746 415T780 336Q780 285 742 178T704 50Q705 36 709 31T724 26Q752 26 776 56T815 138Q818 149 821 151T837 153Q857 153 857 145Q857 144 853 130Q845 101 831 73T785 17T716 -10Q669 -10 648 17T627 73Q627 92 663 193T700 345Q700 404 656 404H651Q565 404 506 303L499 291L466 157Q433 26 428 16Q415 -11 385 -11Q372 -11 364 -4T353 8T350 18Q350 29 384 161L420 307Q423 322 423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 181Q151 335 151 342Q154 357 154 369Q154 405 129 405Q107 405 92 377T69 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path></g></g></g><g transform="translate(4085.1,0)"><path d="M51 0Q46 4 46 7Q46 9 215 357T388 709Q391 716 416 716Q439 716 444 709Q447 705 616 357T786 7Q786 4 781 0H51ZM507 344L384 596L137 92L383 91H630Q630 93 507 344Z"></path></g><g transform="translate(4918.1,0)"><g><g><g><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(306.3,16) translate(-250 0)"><path d="M112 560L249 694L257 686Q387 562 387 560L361 531Q359 532 303 581L250 627L195 580Q182 569 169 557T148 538L140 532Q138 530 125 546L112 560Z"></path></g></g></g><g transform="translate(470,-150) scale(0.707)"><path d="M184 600Q184 624 203 642T247 661Q265 661 277 649T290 619Q290 596 270 577T226 557Q211 557 198 567T184 600ZM21 287Q21 295 30 318T54 369T98 420T158 442Q197 442 223 419T250 357Q250 340 236 301T196 196T154 83Q149 61 149 51Q149 26 166 26Q175 26 185 29T208 43T235 78T260 137Q263 149 265 151T282 153Q302 153 302 143Q302 135 293 112T268 61T223 11T161 -11Q129 -11 102 10T74 74Q74 91 79 106T122 220Q160 321 166 341T173 380Q173 404 156 404H154Q124 404 99 371T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Z"></path></g></g></g></g></svg></div></li>
+    <li><h3>Rotate by that clock</h3><p>Queries and keys move with the learned time, so attention depends only on how far apart two tokens are in that time.</p><div class="eq"><svg aria-label="inner product of q-tilde sub m and k-tilde sub n equals q sub m transpose J S of tau-hat sub n minus tau-hat sub m, times k sub n" style="vertical-align: -0.791ex;" xmlns="http://www.w3.org/2000/svg" width="29.857ex" height="3.058ex" role="img" focusable="false" viewBox="0 -1002 13196.6 1351.5"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g><g><path d="M333 -232Q332 -239 327 -244T313 -250Q303 -250 296 -240Q293 -233 202 6T110 250T201 494T296 740Q299 745 306 749L309 750Q312 750 313 750Q331 750 333 732Q333 727 243 489Q152 252 152 250T243 11Q333 -227 333 -232Z"></path></g><g transform="translate(389,0)"><g><g><g><g><path d="M38 220Q38 273 54 314T95 380T152 421T211 443T264 449Q368 449 429 386L438 377L484 450H540V-132H609V-194H600Q582 -191 475 -191Q360 -191 351 -194H342V-132H411V42Q409 41 399 34T383 25T367 16T347 7T324 1T296 -4T264 -6Q162 -6 100 56T38 220ZM287 46Q368 46 417 127V301L412 312Q398 347 369 371T302 395Q282 395 263 388T225 362T194 308T182 221Q182 126 214 86T287 46Z"></path></g></g><g transform="translate(303.5,340) translate(-250 0)"><path d="M179 251Q164 251 151 245T131 234T111 215L97 227L83 238Q83 239 95 253T121 283T142 304Q165 318 187 318T253 300T320 282Q335 282 348 288T368 299T388 318L402 306L416 295Q375 236 344 222Q330 215 313 215Q292 215 248 233T179 251Z"></path></g></g></g><g transform="translate(640,-150) scale(0.707)"><path d="M21 287Q22 293 24 303T36 341T56 388T88 425T132 442T175 435T205 417T221 395T229 376L231 369Q231 367 232 367L243 378Q303 442 384 442Q401 442 415 440T441 433T460 423T475 411T485 398T493 385T497 373T500 364T502 357L510 367Q573 442 659 442Q713 442 746 415T780 336Q780 285 742 178T704 50Q705 36 709 31T724 26Q752 26 776 56T815 138Q818 149 821 151T837 153Q857 153 857 145Q857 144 853 130Q845 101 831 73T785 17T716 -10Q669 -10 648 17T627 73Q627 92 663 193T700 345Q700 404 656 404H651Q565 404 506 303L499 291L466 157Q433 26 428 16Q415 -11 385 -11Q372 -11 364 -4T353 8T350 18Q350 29 384 161L420 307Q423 322 423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 181Q151 335 151 342Q154 357 154 369Q154 405 129 405Q107 405 92 377T69 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path></g></g><g transform="translate(1699.8,0)"><path d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path></g><g transform="translate(2144.5,0)"><g><g><g><g><path d="M32 686L123 690Q214 694 215 694H221V255L377 382H346V444H355Q370 441 476 441Q544 441 556 444H562V382H476L347 277L515 62H587V0H579Q564 3 476 3Q370 3 352 0H343V62H358L373 63L260 206L237 189L216 172V62H285V0H277Q259 3 157 3Q46 3 37 0H29V62H98V332Q98 387 98 453T99 534Q99 593 97 605T83 620Q69 624 42 624H29V686H32Z"></path></g></g><g transform="translate(303.5,584) translate(-250 0)"><path d="M179 251Q164 251 151 245T131 234T111 215L97 227L83 238Q83 239 95 253T121 283T142 304Q165 318 187 318T253 300T320 282Q335 282 348 288T368 299T388 318L402 306L416 295Q375 236 344 222Q330 215 313 215Q292 215 248 233T179 251Z"></path></g></g></g><g transform="translate(640,-150) scale(0.707)"><path d="M21 287Q22 293 24 303T36 341T56 388T89 425T135 442Q171 442 195 424T225 390T231 369Q231 367 232 367L243 378Q304 442 382 442Q436 442 469 415T503 336T465 179T427 52Q427 26 444 26Q450 26 453 27Q482 32 505 65T540 145Q542 153 560 153Q580 153 580 145Q580 144 576 130Q568 101 554 73T508 17T439 -10Q392 -10 371 17T350 73Q350 92 386 193T423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 180T152 343Q153 348 153 366Q153 405 129 405Q91 405 66 305Q60 285 60 284Q58 278 41 278H27Q21 284 21 287Z"></path></g></g><g transform="translate(3258.8,0)"><path d="M55 732Q56 739 61 744T75 750Q85 750 92 740Q95 733 186 494T278 250T187 6T92 -240Q85 -250 75 -250Q67 -250 62 -245T55 -232Q55 -227 145 11Q236 248 236 250T145 489Q55 727 55 732Z"></path></g><g transform="translate(3925.5,0)"><path d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path></g><g transform="translate(4981.3,0)"><g><g><path d="M38 220Q38 273 54 314T95 380T152 421T211 443T264 449Q368 449 429 386L438 377L484 450H540V-132H609V-194H600Q582 -191 475 -191Q360 -191 351 -194H342V-132H411V42Q409 41 399 34T383 25T367 16T347 7T324 1T296 -4T264 -6Q162 -6 100 56T38 220ZM287 46Q368 46 417 127V301L412 312Q398 347 369 371T302 395Q282 395 263 388T225 362T194 308T182 221Q182 126 214 86T287 46Z"></path></g></g><g transform="translate(640,413) scale(0.707)"><g><path d="M55 642T55 648T59 659T66 666T71 668H708Q723 660 723 648T708 628H409V15Q402 2 391 0Q387 0 384 1T379 3T375 6T373 9T371 13T369 16V628H71Q70 628 67 630T59 637Z"></path></g></g><g transform="translate(640,-247) scale(0.707)"><path d="M21 287Q22 293 24 303T36 341T56 388T88 425T132 442T175 435T205 417T221 395T229 376L231 369Q231 367 232 367L243 378Q303 442 384 442Q401 442 415 440T441 433T460 423T475 411T485 398T493 385T497 373T500 364T502 357L510 367Q573 442 659 442Q713 442 746 415T780 336Q780 285 742 178T704 50Q705 36 709 31T724 26Q752 26 776 56T815 138Q818 149 821 151T837 153Q857 153 857 145Q857 144 853 130Q845 101 831 73T785 17T716 -10Q669 -10 648 17T627 73Q627 92 663 193T700 345Q700 404 656 404H651Q565 404 506 303L499 291L466 157Q433 26 428 16Q415 -11 385 -11Q372 -11 364 -4T353 8T350 18Q350 29 384 161L420 307Q423 322 423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 181Q151 335 151 342Q154 357 154 369Q154 405 129 405Q107 405 92 377T69 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path></g></g><g transform="translate(6292.2,0)"><g></g></g><g transform="translate(6459.2,0)"><g><path d="M174 114Q174 96 169 82T159 63T144 47L155 45Q183 40 203 40Q271 40 290 104Q294 118 294 150T295 380V624H154V686H169Q196 683 365 683Q499 683 517 686H527V624H446V379Q446 183 446 153T441 108Q413 32 315 2Q266 -11 208 -11Q160 -11 118 -2T42 37T8 114V122Q8 150 30 174T91 198T152 174T174 122V114Z"></path></g></g><g transform="translate(7053.2,0)"><g></g></g><g transform="translate(7220.2,0)"><g><path d="M64 493Q64 582 120 636T264 696H272Q280 697 285 697Q380 697 454 645L480 669Q484 672 488 676T495 683T500 688T504 691T508 693T511 695T514 696T517 697T522 697Q536 697 539 691T542 652V577Q542 557 542 532T543 500Q543 472 540 465T524 458H511H505Q489 458 485 461T479 478Q472 529 449 564T393 614T336 634T287 639Q228 639 203 610T177 544Q177 517 195 493T247 457Q253 454 343 436T475 391Q574 326 574 207V200Q574 163 559 120Q517 12 389 -9Q380 -10 346 -10Q308 -10 275 -5T221 7T184 22T160 35T151 40L126 17Q122 14 118 10T111 3T106 -2T102 -5T98 -7T95 -9T92 -10T89 -11T84 -11Q70 -11 67 -4T64 35V108Q64 128 64 153T63 185Q63 203 63 211T69 223T77 227T94 228H100Q118 228 122 225T126 205Q130 125 193 88T345 51Q408 51 434 82T460 157Q460 196 439 221T388 257Q384 259 305 276T221 295Q155 313 110 366T64 493Z"></path></g></g><g transform="translate(7859.2,0)"><g></g></g><g transform="translate(7858.8,0)"><g transform="translate(0 -0.5)"><path d="M152 251Q152 646 388 850H416Q422 844 422 841Q422 837 403 816T357 753T302 649T255 482T236 250Q236 124 255 19T301 -147T356 -251T403 -315T422 -340Q422 -343 416 -349H388Q359 -325 332 -296T271 -213T212 -97T170 56T152 251Z"></path></g><g transform="translate(458,0)"><g><g><g><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(306.3,16) translate(-250 0)"><path d="M112 560L249 694L257 686Q387 562 387 560L361 531Q359 532 303 581L250 627L195 580Q182 569 169 557T148 538L140 532Q138 530 125 546L112 560Z"></path></g></g></g><g transform="translate(470,-150) scale(0.707)"><path d="M21 287Q22 293 24 303T36 341T56 388T89 425T135 442Q171 442 195 424T225 390T231 369Q231 367 232 367L243 378Q304 442 382 442Q436 442 469 415T503 336T465 179T427 52Q427 26 444 26Q450 26 453 27Q482 32 505 65T540 145Q542 153 560 153Q580 153 580 145Q580 144 576 130Q568 101 554 73T508 17T439 -10Q392 -10 371 17T350 73Q350 92 386 193T423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 180T152 343Q153 348 153 366Q153 405 129 405Q91 405 66 305Q60 285 60 284Q58 278 41 278H27Q21 284 21 287Z"></path></g></g><g transform="translate(1624.5,0)"><path d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g><g transform="translate(2624.7,0)"><g><g><g><path d="M39 284Q18 284 18 294Q18 301 45 338T99 398Q134 425 164 429Q170 431 332 431Q492 431 497 429Q517 424 517 402Q517 388 508 376T485 360Q479 358 389 358T299 356Q298 355 283 274T251 109T233 20Q228 5 215 -4T186 -13Q153 -13 153 20V30L203 192Q214 228 227 272T248 336L254 357Q254 358 208 358Q206 358 197 358T183 359Q105 359 61 295Q56 287 53 286T39 284Z"></path></g><g transform="translate(306.3,16) translate(-250 0)"><path d="M112 560L249 694L257 686Q387 562 387 560L361 531Q359 532 303 581L250 627L195 580Q182 569 169 557T148 538L140 532Q138 530 125 546L112 560Z"></path></g></g></g><g transform="translate(470,-150) scale(0.707)"><path d="M21 287Q22 293 24 303T36 341T56 388T88 425T132 442T175 435T205 417T221 395T229 376L231 369Q231 367 232 367L243 378Q303 442 384 442Q401 442 415 440T441 433T460 423T475 411T485 398T493 385T497 373T500 364T502 357L510 367Q573 442 659 442Q713 442 746 415T780 336Q780 285 742 178T704 50Q705 36 709 31T724 26Q752 26 776 56T815 138Q818 149 821 151T837 153Q857 153 857 145Q857 144 853 130Q845 101 831 73T785 17T716 -10Q669 -10 648 17T627 73Q627 92 663 193T700 345Q700 404 656 404H651Q565 404 506 303L499 291L466 157Q433 26 428 16Q415 -11 385 -11Q372 -11 364 -4T353 8T350 18Q350 29 384 161L420 307Q423 322 423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 181Q151 335 151 342Q154 357 154 369Q154 405 129 405Q107 405 92 377T69 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path></g></g><g transform="translate(3765.5,0) translate(0 -0.5)"><path d="M305 251Q305 -145 69 -349H56Q43 -349 39 -347T35 -338Q37 -333 60 -307T108 -239T160 -136T204 27T221 250T204 473T160 636T108 740T60 807T35 839Q35 850 50 850H56H69Q197 743 256 566Q305 425 305 251Z"></path></g></g><g transform="translate(12082.4,0)"><g><g><path d="M32 686L123 690Q214 694 215 694H221V255L377 382H346V444H355Q370 441 476 441Q544 441 556 444H562V382H476L347 277L515 62H587V0H579Q564 3 476 3Q370 3 352 0H343V62H358L373 63L260 206L237 189L216 172V62H285V0H277Q259 3 157 3Q46 3 37 0H29V62H98V332Q98 387 98 453T99 534Q99 593 97 605T83 620Q69 624 42 624H29V686H32Z"></path></g></g><g transform="translate(640,-150) scale(0.707)"><path d="M21 287Q22 293 24 303T36 341T56 388T89 425T135 442Q171 442 195 424T225 390T231 369Q231 367 232 367L243 378Q304 442 382 442Q436 442 469 415T503 336T465 179T427 52Q427 26 444 26Q450 26 453 27Q482 32 505 65T540 145Q542 153 560 153Q580 153 580 145Q580 144 576 130Q568 101 554 73T508 17T439 -10Q392 -10 371 17T350 73Q350 92 386 193T423 345Q423 404 379 404H374Q288 404 229 303L222 291L189 157Q156 26 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 112 180T152 343Q153 348 153 366Q153 405 129 405Q91 405 66 305Q60 285 60 284Q58 278 41 278H27Q21 284 21 287Z"></path></g></g></g></g></svg></div></li>
+  </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2>Key results</h2>
+      <div class="facts">
+        <div><b>2.20</b><p>average rank across 10 benchmarks, the best of all models compared</p></div>
+        <div><b>494K</b><p>parameters on average, over 95% fewer than PatchTST and iTransformer</p></div>
+        <div><b>55%</b><p>fewer FLOPs than TimeMixer++, its closest competitor in accuracy</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Citation</h2>
+      <pre class="bibtex"><code>@inproceedings{kim2026stretchtime,
+  title     = {{StretchTime: Adaptive Time Series Forecasting via Symplectic Attention}},
+  author    = {Yubin Kim and Viresh Pati and Jevon Twitty and Vinh Pham and Shihao Yang and Jiecheng Lu},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year      = {2026}
+}</code></pre>
+    </section>
+
+    <footer class="footer">© <span data-year></span> Vinh Pham · <a href="../index.html">Home</a></footer>
+  </main>
+</div>
+<script src="../assets/js/site.js"></script>
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const C = { navy:"#141414", gold:"#C24B7A", goldDark:"#A3355F", goldSoft:"#FBEEF3", slate:"#9A9A9A", slateDark:"#5E5E5E", line:"#E6E6E6" };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+
+  // ---- model of the data ----
+  const T = 240, P = 40, W = 120, OFF = 10;              // horizon, period in warped time, warp cycle, first peak
+  let A = 0.6;
+  const tau = t => t + A * W / (2 * Math.PI) * (1 - Math.cos(2 * Math.PI * t / W));
+  const invTau = s => { let lo = 0, hi = T + 40; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; tau(m) < s ? lo = m : hi = m; } return (lo + hi) / 2; };
+  const noise = t => 0.05 * Math.sin(1.7 * t) + 0.035 * Math.sin(3.3 * t + 1.1);
+  const X0 = 46, X1 = 884, xOf = t => X0 + (t / T) * (X1 - X0), tOf = x => Math.max(0, Math.min(T, (x - X0) / (X1 - X0) * T));
+  const SY = 92, SA = 50, LR = 206, LS = 278;            // signal center, amplitude, lane y's
+  const wrapDeg = r => { let d = (r * 180 / Math.PI) % 360; if (d > 180) d -= 360; if (d <= -180) d += 360; return d; };
+
+  // ---- timeline scaffolding ----
+  const tl = document.getElementById("tl");
+  const gStatic = el("g", {}, tl), gDyn = el("g", {}, tl), gHead = el("g", {}, tl);
+  const lab = (x, y, parts, fill = C.navy) => {
+    const t = el("text", { x, y, "font-family": "Inter, system-ui, sans-serif", "font-size": 13, fill }, gStatic);
+    parts.forEach(([s, style]) => { const sp = el("tspan", style || {}, t); sp.textContent = s; });
+    return t;
+  };
+  lab(X0, 22, [["Signal ", { "font-weight": 600 }], ["with a pace that speeds up and slows down", { fill: "#5E5E5E" }]]);
+  lab(X0, LR - 18, [["Index clock ", { "font-weight": 600, fill: C.slateDark }], ["(RoPE) counts at one fixed pace", { fill: "#5E5E5E" }]]);
+  lab(X0, LS - 18, [["Learned clock ", { "font-weight": 600, fill: C.goldDark }], ["(StretchTime) speeds up and slows down with the data", { fill: "#5E5E5E" }]]);
+  el("line", { x1: X0, y1: SY, x2: X1, y2: SY, stroke: C.line, "stroke-dasharray": "2 4" }, gStatic);
+  el("line", { x1: X0, y1: LR, x2: X1, y2: LR, stroke: C.slate, "stroke-width": 1.5 }, gStatic);
+  el("line", { x1: X0, y1: LS, x2: X1, y2: LS, stroke: C.gold, "stroke-width": 2 }, gStatic);
+  for (let t = 0; t <= T; t += 4) el("line", { x1: xOf(t), y1: LR - 3, x2: xOf(t), y2: LR + 3, stroke: C.slate, "stroke-width": 1 }, gStatic);
+  for (let t = OFF; t <= T; t += P) {
+    el("line", { x1: xOf(t), y1: LR - 9, x2: xOf(t), y2: LR + 9, stroke: C.slateDark, "stroke-width": 2 }, gStatic);
+  }
+
+  // ---- dials ----
+  function makeDial(id, rx, ry, col, dotFill) {
+    const s = document.getElementById(id), cx = 110, cy = 104;
+    el("ellipse", { cx, cy, rx, ry, fill: "none", stroke: col, "stroke-width": 2 }, s);
+    el("ellipse", { cx, cy, rx: rx * 0.55, ry: ry * 0.55, fill: "none", stroke: C.line }, s);
+    el("path", { d: `M${cx - 6} ${cy - ry - 16}L${cx + 6} ${cy - ry - 16}L${cx} ${cy - ry - 7}Z`, fill: C.goldDark }, s);
+    const t = el("text", { x: cx, y: cy - ry - 22, "text-anchor": "middle", "font-family": "Inter, system-ui, sans-serif", "font-size": 12, fill: C.goldDark }, s);
+    t.textContent = "peak";
+    const dots = el("g", {}, s);
+    const hand = el("line", { x1: cx, y1: cy, x2: cx, y2: cy - ry, stroke: C.navy, "stroke-width": 2.5, "stroke-linecap": "round" }, s);
+    el("circle", { cx, cy, r: 4, fill: C.navy }, s);
+    const tip = el("circle", { r: 6, fill: C.navy, stroke: "#fff", "stroke-width": 2 }, s);
+    const pt = a => [cx + rx * Math.sin(a), cy - ry * Math.cos(a)];
+    return {
+      setDots(angles) {
+        dots.replaceChildren();
+        angles.forEach(a => { const [x, y] = pt(a); el("circle", { cx: x, cy: y, r: 5.5, fill: dotFill, stroke: "#fff", "stroke-width": 1.5, "fill-opacity": .9 }, dots); });
+      },
+      setHand(a) { const [x, y] = pt(a); hand.setAttribute("x2", x); hand.setAttribute("y2", y); tip.setAttribute("cx", x); tip.setAttribute("cy", y); }
+    };
+  }
+  const dialR = makeDial("dR", 74, 74, C.slate, C.slateDark);   // RoPE: rotation on a circle, SO(2)
+  const dialS = makeDial("dS", 82, 60, C.gold, C.gold);         // SyPE: symplectic flow on an ellipse, Sp(2,R)
+
+  // ---- playhead ----
+  const head = el("line", { y1: 30, y2: LS + 18, stroke: C.navy, "stroke-width": 1.5 }, gHead);
+  const headDot = el("circle", { r: 5.5, fill: "#fff", stroke: C.navy, "stroke-width": 2 }, gHead);
+  const headR = el("circle", { cy: LR, r: 4, fill: C.slateDark }, gHead);
+  const headS = el("circle", { cy: LS, r: 4.5, fill: C.gold, stroke: C.navy, "stroke-width": 1.5 }, gHead);
+  const knob = el("rect", { y: 26, width: 10, height: 8, rx: 2, fill: C.navy }, gHead);
+
+  const amt = document.getElementById("amt"), amtv = document.getElementById("amtv");
+  const rR = document.getElementById("rR"), rS = document.getElementById("rS");
+  let peaks = [];
+
+  function build() {
+    gDyn.replaceChildren();
+    // signal
+    let d = "";
+    for (let t = 0; t <= T; t += 0.5) {
+      const y = SY - SA * (Math.sin(2 * Math.PI * tau(t) / P) + noise(t));
+      d += (t ? "L" : "M") + xOf(t).toFixed(1) + " " + y.toFixed(1);
+    }
+    // learned-clock minor ticks (even steps of warped time)
+    for (let s = 0; s <= tau(T); s += 4) { const x = xOf(invTau(s)); if (x <= X1) el("line", { x1: x, y1: LS - 3, x2: x, y2: LS + 3, stroke: C.gold, "stroke-width": 1 }, gDyn); }
+    // peaks, connectors, misses
+    peaks = [];
+    for (let s = OFF; s <= tau(T); s += P) {
+      const tk = invTau(s); if (tk > T) break;
+      peaks.push(tk);
+      const x = xOf(tk), yp = SY - SA * (1 + noise(tk));
+      el("line", { x1: x, y1: yp + 9, x2: x, y2: LS + 12, stroke: C.gold, "stroke-width": 1.2, "stroke-dasharray": "3 4", "stroke-opacity": .75 }, gDyn);
+      // nearest RoPE period mark and the gap to it
+      const kR = Math.round((tk - OFF) / P), tR = OFF + kR * P, xR = xOf(tR);
+      if (Math.abs(x - xR) > 2) el("line", { x1: x, y1: LR, x2: xR, y2: LR, stroke: C.slateDark, "stroke-width": 5, "stroke-linecap": "round", "stroke-opacity": .35 }, gDyn);
+      el("circle", { cx: x, cy: LR, r: 3.5, fill: "#fff", stroke: C.gold, "stroke-width": 1.5 }, gDyn);
+      el("line", { x1: x, y1: LS - 10, x2: x, y2: LS + 10, stroke: C.gold, "stroke-width": 2.5 }, gDyn);
+      el("circle", { cx: x, cy: LS, r: 5, fill: C.gold, stroke: C.navy, "stroke-width": 1.5 }, gDyn);
+    }
+    el("path", { d, fill: "none", stroke: C.navy, "stroke-width": 2, "stroke-linejoin": "round" }, gDyn);
+    peaks.forEach(tk => el("circle", { cx: xOf(tk), cy: SY - SA * (1 + noise(tk)), r: 5, fill: C.gold, stroke: C.navy, "stroke-width": 1.5 }, gDyn));
+
+    // dials: phase at each peak (0 = on the beat)
+    const aR = peaks.map(tk => 2 * Math.PI * (tk - OFF) / P);
+    const aS = peaks.map(tk => 2 * Math.PI * (tau(tk) - OFF) / P);
+    dialR.setDots(aR); dialS.setDots(aS);
+    const spread = Math.max(...aR.map(a => Math.abs(wrapDeg(a))));
+    rR.innerHTML = spread < 1 ? "Every peak lands on the peak mark. With no stretch, a fixed pace works." : `Peaks land up to <b>${Math.round(spread)}°</b> away from the peak mark.`;
+    rS.innerHTML = "Every peak lands on the peak mark: <b>0°</b> away.";
+    amtv.textContent = A === 0 ? "none" : `±${Math.round(A * 100)}% pace`;
+    amt.style.setProperty("--p", (A / 0.8 * 100) + "%");
+  }
+
+  let t = OFF + 2 * P, playing = !reduce, last = 0, resumeT = 0;
+  function setT(v) {
+    t = v; const x = xOf(t);
+    head.setAttribute("x1", x); head.setAttribute("x2", x);
+    headDot.setAttribute("cx", x); headDot.setAttribute("cy", SY - SA * (Math.sin(2 * Math.PI * tau(t) / P) + noise(t)));
+    headR.setAttribute("cx", x); headS.setAttribute("cx", x); knob.setAttribute("x", x - 5);
+    dialR.setHand(2 * Math.PI * (t - OFF) / P);
+    dialS.setHand(2 * Math.PI * (tau(t) - OFF) / P);
+  }
+  function frame(now) {
+    if (playing && last) { let n = t + (now - last) / 1000 * 26; if (n > T) n = 0; setT(n); }
+    last = now; requestAnimationFrame(frame);
+  }
+
+  // ---- controls ----
+  const playBtn = document.getElementById("play"), pl = document.getElementById("pl"), pi = document.getElementById("pi");
+  const setPlaying = v => {
+    playing = v; playBtn.setAttribute("aria-pressed", v);
+    pl.textContent = v ? "Pause" : "Play";
+    pi.innerHTML = v ? '<rect x="1" y="1" width="3.5" height="10"/><rect x="7.5" y="1" width="3.5" height="10"/>' : '<path d="M2 1L11 6L2 11Z"/>';
+  };
+  playBtn.addEventListener("click", () => { clearTimeout(resumeT); setPlaying(!playing); });
+  amt.addEventListener("input", () => { A = +amt.value; build(); setT(t); });
+
+  const scrub = e => { const p = tl.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; setT(tOf(p.matrixTransform(tl.getScreenCTM().inverse()).x)); };
+  let dragging = false;
+  tl.addEventListener("pointerdown", e => { dragging = true; tl.setPointerCapture(e.pointerId); clearTimeout(resumeT); setPlaying(false); scrub(e); });
+  tl.addEventListener("pointermove", e => { if (dragging || e.pointerType === "mouse") { if (!dragging) { clearTimeout(resumeT); if (playing) setPlaying(false); } scrub(e); } });
+  const endDrag = () => { dragging = false; if (!reduce) { clearTimeout(resumeT); resumeT = setTimeout(() => setPlaying(true), 2500); } };
+  tl.addEventListener("pointerup", endDrag);
+  tl.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !dragging) endDrag(); });
+
+  build(); setT(t); setPlaying(playing);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

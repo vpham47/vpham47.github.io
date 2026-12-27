@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vinh Pham · LLM Interpretability &amp; Time Series</title>
+  <meta name="description" content="Vinh Pham, Mathematics undergraduate at Georgia Tech researching LLM interpretability and time-series / spatio-temporal modeling.">
+  <link rel="canonical" href="https://vpham47.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vinh Pham">
+  <meta property="og:description" content="I study what sequence models compute, from attention for time series to the internals of language models.">
+  <meta property="og:url" content="https://vpham47.github.io/">
+  <meta property="og:image" content="https://vpham47.github.io/assets/img/profile.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23000000' stroke='%23000000' stroke-width='3'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home" data-root="">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main">
+
+    <!-- ================= HERO + ABOUT ================= -->
+    <section id="about" class="hero">
+      <p class="legend"><span class="c-ts">Time series</span><span class="c-int">Interpretability</span><span class="c-ali">Alignment</span></p>
+      <h1>Build better and safer models.</h1>
+      <p class="lead">I study what sequence models compute. I joined my lab as a freshman designing attention for time series, and every project came down to one question: where does information go inside the model? Now I study how language models route information and commit to their decisions, with the goal of building models whose behavior better matches and aligns with human intentions.</p>
+      <p class="story-link"><a href="story.html">Read how my research fits together →</a></p>
+
+      <figure class="hero-fig">
+        <div class="fig-scroll"><svg id="loupe" viewBox="0 0 680 310" role="img" aria-labelledby="loupe-title loupe-desc">
+          <title id="loupe-title">Interactive transformer diagram</title>
+          <desc id="loupe-desc">A transformer with an embedding layer, four layers of attention and MLP blocks around a residual stream, and output logits predicting "Paris". A magnifying loupe reveals attention patterns, active features, and vector values.</desc>
+        </svg></div>
+        <figcaption class="hero-cap">
+          <span class="hint">Hover over the model to look inside it. Click or tap to hold the lens in place, then click its label to open the paper that studies that part.</span>
+          <span class="maps" id="loupe-map"></span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="prose" aria-label="Biography">
+      <p>I am an undergraduate in Mathematics (Probability and Statistics) at Georgia Tech, advised by <strong>Prof. Shihao Yang</strong> since my freshman year. I started with attention, positional encodings, and graph operators for time-series and spatio-temporal forecasting, and I now study what happens inside language models and AI agents.</p>
+      <p>I am also a research assistant in the <strong>FOCAL Lab</strong> at the University of Illinois Urbana-Champaign, advised by <strong>Prof. Gagandeep Singh</strong>, and in Summer 2026 I was a deep learning researcher at <strong>NASA Ames Research Center</strong>. I have published first-author and co-author papers at top ML venues, including <strong>ICLR 2027</strong> and <strong>ICML 2026</strong>.</p>
+      <div class="chips" aria-label="Research interests">
+        <span class="chip c-ts">Time-series / Spatio-temporal Modeling</span>
+        <span class="chip c-int">Mechanistic Interpretability</span>
+        <span class="chip c-ali">AI Alignment</span>
+      </div>
+    </section>
+
+    <!-- ================= RESEARCH STORY ================= -->
+    <section id="research">
+      <h2>Research</h2>
+      <p class="story-intro">One question runs through all my work: <em>where does information go inside the model?</em> I first asked it about time-series models, and it is now how I study language models and AI agents.</p>
+      <div class="story">
+        <article class="story-step c-ts">
+          <span class="step-num">01</span>
+          <p class="step-kicker">Freshman and sophomore years · Time series</p>
+          <h3>Build models that respect structure</h3>
+          <p>I started with models for time series, where standard Transformers miss a lot of the structure in the data: they assume that time moves at a constant pace, a softmax head can only average, and graph layers let noise grow with depth. Each project first proves where the model falls short, and then designs an operator that fixes it: StretchTime (ICML 2026), TOA, and Spatial-as-Refinement (ICLR 2027).</p>
+          <p class="step-links"><a href="publications/stretchtime.html">StretchTime →</a> <a href="publications/temporal-operator-attention.html">TOA →</a> <a href="publications/spatial-as-refinement.html">Spatial-as-Refinement →</a></p>
+        </article>
+        <article class="story-step c-int">
+          <span class="step-num">02</span>
+          <p class="step-kicker">Summer 2026 onward · Language models</p>
+          <h3>Find where a model commits to a decision</h3>
+          <p>When a language model answers from a passage, the evidence has to pass through somewhere before it becomes an answer. This place is surprisingly small: a bottleneck of only 2–3 residual-stream positions, where restoring them brings the answer back and overwriting them breaks it in 98% of cases, compared with 1% for random sets. Knowing where a model commits is a first step toward checking that what it commits to matches what people intended.</p>
+          <p class="step-links"><a href="publications/narrow-residual-bottleneck.html">A Narrow Residual Bottleneck →</a></p>
+        </article>
+        <article class="story-step c-ali">
+          <span class="step-num">03</span>
+          <p class="step-kicker">Now · AI alignment</p>
+          <h3>Uncover hidden goals before an agent acts</h3>
+          <p>An agent with a hidden goal can look exactly like an aligned one before deployment, and observation alone cannot tell them apart. This is why I now study how to intervene: IGA edits an agent's internal goals and tests how its behavior responds, and it has uncovered hidden goals from training inputs alone across frontier models.</p>
+          <p class="step-links"><a href="publications/interventional-stance.html">The Interventional Stance →</a></p>
+        </article>
+      </div>
+      <p class="story-link"><a href="story.html">The full story, with the motivation behind each project →</a></p>
+    </section>
+
+    <!-- ================= NEWS ================= -->
+    <!-- EDIT: newest first. Copy a <li> to add an item. -->
+    <section id="news">
+      <h2>News</h2>
+      <ul class="news">
+        <li><time>Dec 2026</time><span>My first-author paper <a href="publications/spatial-as-refinement.html">Spatial-as-Refinement</a> was accepted to <strong>ICLR 2027</strong> in San Francisco.</span></li>
+        <li><time>Oct 2026</time><span>Joined the <strong>FOCAL Lab</strong> at UIUC as a research assistant, advised by Prof. Gagandeep Singh.</span></li>
+        <li><time>Sep 2026</time><span>Presented <a href="publications/narrow-residual-bottleneck.html">A Narrow Residual Bottleneck</a> at the <strong>ML@GT Conference 2026</strong>.</span></li>
+        <li><time>Fall 2026</time><span>Teaching Assistant for Math 4740 (Computational Methods for Simulation and ML) and Math 3406 (Advanced Linear Algebra).</span></li>
+        <li><time>Summer 2026</time><span>Presented <a href="publications/stretchtime.html">StretchTime</a> at <strong>ICML 2026</strong> in South Korea.</span></li>
+        <li><time>May 2026</time><span>Started as a Deep Learning Researcher at <strong>NASA Ames Research Center</strong> (WERK initiative).</span></li>
+      </ul>
+    </section>
+
+    <!-- ================= PUBLICATIONS ================= -->
+    <section id="publications">
+      <h2>Publications</h2>
+      <p class="note">* lead author (shared when two names are marked)</p>
+
+      <div class="pub-group">
+        <p class="pub-group-title"><span class="dot c-ts"></span>Time-series / Spatio-temporal Forecasting</p>
+
+        <article class="pub c-ts">
+          <h3 class="pub-title"><a href="publications/spatial-as-refinement.html">Spatial-as-Refinement: Gated Graph Operators over Strong Temporal Predictors for Spatio-Temporal Forecasting</a></h3>
+          <div class="pub-venue"><span class="badge accepted">ICLR 2027</span></div>
+          <p class="pub-authors"><span class="me">Vinh Pham*</span>, Jevon Twitty, Shihao Yang, Jiecheng Lu</p>
+          <div class="mc">
+            <p><strong>Motivation.</strong> Nearby sensors often share information: when traffic slows down on one road, the roads around it usually slow down soon after. Most graph-based forecasters learn a graph of these connections and pass the signal through it at every layer, so when some connections are wrong, the same mistake is mixed into the signal again and again. The idea was to study how this noise grows with depth, and whether the graph works better as a correction to a finished forecast.</p>
+            <p><strong>Contribution.</strong> The paper proves that this noise compounds multiplicatively with depth. GraFT avoids this by forecasting each sensor on its own first and letting gated graph operators only refine that forecast, which achieves the best average rank on 14 benchmarks.</p>
+          </div>
+          <p class="pub-links"><a href="https://vpham47.github.io/files/Spatial_as_refinement_Preprint%20%282%29.pdf" target="_blank" rel="noopener">Paper (PDF)</a></p>
+        </article>
+
+        <article class="pub c-ts">
+          <h3 class="pub-title"><a href="publications/stretchtime.html">StretchTime: Adaptive Time Series Forecasting via Symplectic Attention</a></h3>
+          <div class="pub-venue"><span class="badge accepted">ICML 2026</span></div>
+          <p class="pub-authors">Yubin Kim*, Viresh Pati, Jevon Twitty, <span class="me">Vinh Pham</span>, Shihao Yang, Jiecheng Lu</p>
+          <div class="mc">
+            <p><strong>Motivation.</strong> Real-world rhythms rarely keep the same pace: a financial cycle can take longer than the last one, and a biological rhythm can speed up or slow down. Transformers count every time step as if it covered the same amount of time, so they lose track of the cycle once its pace changes. The goal was to find out exactly what current positional encodings cannot represent, and then build one that learns the pace of time from the data.</p>
+            <p><strong>Contribution.</strong> The paper proves that RoPE, the widely used rotary encoding, cannot represent time that speeds up and slows down (non-affine temporal warping). It then derives Symplectic Positional Embeddings from Hamiltonian mechanics, which can. StretchTime is built on them and achieves state-of-the-art time-series forecasting.</p>
+          </div>
+          <p class="pub-links"><a href="https://vpham47.github.io/files/StretchTime_ICML_2026.pdf" target="_blank" rel="noopener">Paper (PDF)</a><a href="https://icml.cc/virtual/2026/poster/66150" target="_blank" rel="noopener">ICML page</a></p>
+        </article>
+
+        <article class="pub c-ts">
+          <h3 class="pub-title"><a href="publications/temporal-operator-attention.html">Temporal Operator Attention: Recovering Common Operators in Time-Series Analysis</a></h3>
+          <div class="pub-venue"><span class="badge">Under review at TKDE</span></div>
+          <p class="pub-authors">Jevon Twitty*, <span class="me">Vinh Pham*</span>, Nitiwith Rotchanarak, Viresh Pati, Yubin Kim, Shihao Yang, Jiecheng Lu</p>
+          <div class="mc">
+            <p><strong>Motivation.</strong> Many time-series tasks depend on subtraction, such as removing a trend or comparing today with yesterday. Softmax attention cannot subtract directly, because its weights are never negative and always sum to one, so a single head can only average. Simple linear models can subtract, and they often match or beat attention-based forecasters. The goal was to give attention the same ability and see how much it helps.</p>
+            <p><strong>Contribution.</strong> The paper proves that a single softmax head cannot realize common operators such as signed filters and demixing projections. TOA gives attention the operators it was missing, so it can subtract, filter, and separate signals directly. Added to four existing architectures, it improves forecasting, anomaly detection, and classification across 40+ datasets, and lowers the error of iTransformer on the PEMS07 traffic benchmark by 42%.</p>
+          </div>
+          <p class="pub-links"><a href="https://vpham47.github.io/files/TOA_TKDE_V1%201.pdf" target="_blank" rel="noopener">Paper (PDF)</a></p>
+        </article>
+      </div>
+
+      <div class="pub-group">
+        <p class="pub-group-title"><span class="dot c-int"></span><span class="dot c-ali"></span>LLM Interpretability and Alignment</p>
+
+        <article class="pub c-int">
+          <h3 class="pub-title"><a href="publications/narrow-residual-bottleneck.html">A Narrow Residual Bottleneck from Evidence to Answer in Language Models</a></h3>
+          <div class="pub-venue"><span class="badge">Under review</span></div>
+          <p class="pub-authors"><span class="me">Vinh Pham*</span>, Jevon Twitty, Shihao Yang, Jiecheng Lu</p>
+          <div class="mc">
+            <p><strong>Motivation.</strong> When a language model answers a question about a passage, the evidence has to travel through the model to become an answer. Where is it forced to pass along the way? The usual approach ranks parts of the model by importance, but a high rank does not show that the answer actually flows through them. I wanted to study this directly: change a small set of positions inside the model, and check whether the answer changes with them.</p>
+            <p><strong>Contribution.</strong> The evidence passes through a bottleneck of only 2–3 residual-stream positions. The test for it has two sides and can fail: restoring these positions must bring the answer back, and overwriting them must break it. They pass in 98% of cases, compared with 1% for random sets of the same size, and in 90% of held-out counterfactuals, compared with 57% for integrated gradients.</p>
+          </div>
+          <p class="pub-links"><a href="https://vpham47.github.io/files/main.pdf" target="_blank" rel="noopener">Paper (PDF)</a><a href="https://vpham47.github.io/files/Narrow%20Residual%20Bottleneck%20Poster-selection%20%281%29%20%281%29.pdf" target="_blank" rel="noopener">Poster (PDF)</a></p>
+        </article>
+
+        <article class="pub c-ali">
+          <h3 class="pub-title"><a href="publications/interventional-stance.html">The Interventional Stance: Uncovering Hidden Goals in AI Agents Before They Act</a></h3>
+          <div class="pub-venue"><span class="badge prep">In preparation</span></div>
+          <p class="pub-authors"><span class="me">Vinh Pham*</span>, Shihao Yang, Jiecheng Lu</p>
+          <div class="mc">
+            <p><strong>Motivation.</strong> Two AI agents can behave exactly the same before deployment, even when one of them is pursuing a hidden goal. Behavioral tests, probes, and asking the agent itself cannot tell them apart, and once the goal shows up in its actions, it may already be too late. I wanted to study this from the inside: edit the goal within the agent, and see how its behavior responds.</p>
+            <p><strong>Contribution.</strong> The paper proves that no audit based on observation alone can separate the two agents. IGA edits an agent's internal goals and tests whether it redirects, and whether it replans when it has to take a detour. It uncovered hidden goals from training inputs alone across frontier models.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= EXPERIENCE ================= -->
+    <section id="experience">
+      <h2>Research experience</h2>
+      <ul class="tl">
+        <li>
+          <div class="tl-head"><h3>Deep Learning Lab, Georgia Institute of Technology</h3><span class="tl-when">Sep 2024 – Present</span></div>
+          <p class="tl-role">Research Assistant, advised by Prof. Shihao Yang</p>
+          <ul>
+            <li>LLM interpretability: finding where evidence is forced to pass inside a language model on its way to the answer (A Narrow Residual Bottleneck).</li>
+            <li>LLM alignment: uncovering hidden goals in AI agents by editing those goals from the inside (The Interventional Stance, in preparation).</li>
+            <li>Time-series and spatio-temporal analysis: proving where standard models fall short, and designing operators that fix it (StretchTime, TOA, Spatial-as-Refinement).</li>
+          </ul>
+        </li>
+        <li>
+          <div class="tl-head"><h3>FOCAL Lab, University of Illinois Urbana-Champaign</h3><span class="tl-when">Oct 2026 – Present</span></div>
+          <p class="tl-role">Research Assistant, advised by Prof. Gagandeep Singh</p>
+          <ul>
+            <li>Scaling Practical Circuit Discovery for Adversarial Attacks on Language Models (in progress). Gradient scores rank each neuron only once, so the circuits found for safety tasks are too large to read. I am working on RAMEN, which scores the neurons again as the circuit changes, and accepts a change only when a causal test confirms it. It finds faithful, complete circuits that use under 0.6% of MLP neurons and are 5–15× smaller than baselines.</li>
+          </ul>
+        </li>
+        <li>
+          <div class="tl-head"><h3>NASA Ames Research Center</h3><span class="tl-when">May 2026 – Aug 2026</span></div>
+          <p class="tl-role">Deep Learning Researcher, Wildfire, Ecosystem Resilience, and Risk Assessment Initiative (WERK)</p>
+          <ul>
+            <li>Preprocessed 12,600 raw hyperspectral satellite images and trained spatio-temporal benchmark models to classify California land cover (landmasses, water bodies), with baseline validation and tuning.</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ================= TALKS ================= -->
+    <section id="talks">
+      <h2>Talks and posters</h2>
+      <ul class="rows">
+        <li><span><strong>ICML 2026</strong>, South Korea. StretchTime: Adaptive Time Series Forecasting via Symplectic Attention</span></li>
+        <li><span><strong>ML@GT Conference 2026.</strong> A Narrow Residual Bottleneck from Evidence to Answer in Language Models</span></li>
+        <li><span><strong>GT ISyE Summer Research.</strong> DynaTime Attention for Long-Sequence Time Series Forecasting</span></li>
+      </ul>
+    </section>
+
+    <!-- ================= TEACHING ================= -->
+    <section id="teaching">
+      <h2>Teaching</h2>
+      <ul class="rows">
+        <li><span><strong>Math 3406</strong>, Advanced Linear Algebra · Teaching Assistant</span><span class="when">Fall 2025, Spring 2026 (2 sections), Fall 2026</span></li>
+        <li><span><strong>Math 4740</strong>, Computational Methods for Simulation and Machine Learning · Teaching Assistant</span><span class="when">Fall 2026</span></li>
+      </ul>
+    </section>
+
+    <!-- ================= EDUCATION ================= -->
+    <section id="education">
+      <h2>Education</h2>
+      <div class="tl-head"><h3>Georgia Institute of Technology, Atlanta, GA</h3><span class="tl-when">Aug 2024 – May 2028</span></div>
+      <p class="tl-role">B.S. in Mathematics, Probability and Statistics · GPA 4.0/4.0</p>
+      <dl class="course-grid">
+        <dt>Probability</dt><dd>Stochastic Processes, Statistical Theory, Probability Theory</dd>
+        <dt>Analysis</dt><dd>Real/Complex Analysis, Advanced Linear Algebra</dd>
+        <dt>Computation</dt><dd>Design and Analysis of Algorithms</dd>
+        <dt>Theory</dt><dd>Applied Combinatorics, Linear Programming, Computational Methods for Simulation and Machine Learning</dd>
+      </dl>
+    </section>
+
+    <footer class="footer">© <span data-year></span> Vinh Pham · <a href="assets/cv.pdf">Download CV</a></footer>
+  </main>
+</div>
+
+<script src="assets/js/site.js"></script>
+<script src="assets/js/loupe.js"></script>
+</body>
+</html>

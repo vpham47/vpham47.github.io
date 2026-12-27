@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Narrow Residual Bottleneck · Vinh Pham</title>
+  <meta name="description" content="When a language model answers from a passage, the evidence passes through a bottleneck of only 2–3 residual-stream positions.">
+  <link rel="canonical" href="https://vpham47.github.io/publications/narrow-residual-bottleneck.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="A Narrow Residual Bottleneck from Evidence to Answer in Language Models">
+  <meta property="og:description" content="When a language model answers from a passage, the evidence passes through a bottleneck of only 2–3 residual-stream positions.">
+  <meta property="og:url" content="https://vpham47.github.io/publications/narrow-residual-bottleneck.html">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23000000'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+.demo {--navy:#141414;--gold:#2F54EB;--gold-dark:#2443C9;--slate:#9A9A9A;--ink:#141414;--muted:#5E5E5E;--line:#E6E6E6;
+  --sans:"Inter",ui-sans-serif,system-ui,sans-serif;--serif:Georgia,"Times New Roman",serif}
+.demo * {box-sizing:border-box}
+.demo {margin:0;background:#fff;color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+.demo .modes {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.demo .mode {font:inherit;font-size:14px;font-weight:500;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);cursor:pointer}
+.demo .mode:hover {border-color:var(--gold)}
+.demo .mode[aria-pressed="true"] {background:var(--navy);border-color:var(--navy);color:#fff}
+.demo :focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+.demo .fig {border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.demo .fig .scroll {overflow-x:auto}
+.demo .fig svg {display:block;width:100%;min-width:640px;height:auto}
+.demo .cap {display:flex;align-items:center;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#FAFAFA;font-size:15px;color:var(--ink);min-height:56px}
+.demo .cap .dot {width:10px;height:10px;border-radius:50%;flex:none}
+.demo .swipe {display:none;margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+@media (max-width:640px){
+.demo .swipe {display:block}
+}
+  </style>
+</head>
+<body data-page="paper" data-root="../">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main paper c-int">
+    <a class="back" href="../index.html#publications">← All publications</a>
+
+    <header class="paper-head">
+      <p class="eyebrow">LLM Interpretability</p>
+      <h1>A Narrow Residual Bottleneck from Evidence to Answer in Language Models</h1>
+      <p class="paper-authors"><span class="me">Vinh Pham*</span>, Jevon Twitty, Shihao Yang, Jiecheng Lu</p>
+      <div class="paper-meta"><span class="badge">Under review</span><span class="paper-note">* lead author</span></div>
+    </header>
+
+    <div class="btns">
+      <a class="btn primary" href="https://vpham47.github.io/files/main.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
+      <a class="btn" href="https://vpham47.github.io/files/Narrow%20Residual%20Bottleneck%20Poster-selection%20%281%29%20%281%29.pdf" target="_blank" rel="noopener">Poster (PDF)</a>
+    </div>
+
+    <section>
+      <h2>Motivation</h2>
+      <p>When a language model answers a question about a passage, the evidence has to travel through the model to become an answer. Where is it forced to pass along the way? Knowing that place would show where to check, or edit, what the model is about to say.</p>
+      <p>The usual approach ranks parts of the model by importance and trusts the ones at the top. But a ranking scores each part on its own, so a high rank does not show that the answer actually flows through that part. I wanted to study this directly: change a small set of positions inside the model, check whether the answer changes with them, and compare the result with random sets of the same size.</p>
+    </section>
+
+    <section>
+      <h2>Contribution</h2>
+      <dl class="contrib">
+        <dt>Method</dt><dd>The paper introduces a causal test with two sides. A set of positions counts as the bottleneck only if restoring it brings the answer back and overwriting it breaks the answer, far more often than random sets of the same size.</dd>
+        <dt>Finding</dt><dd>The evidence passes through a bottleneck of only 2–3 residual-stream positions. It passes the test in 98% of cases, compared with 1% for random sets of the same size.</dd>
+        <dt>Impact</dt><dd>The same positions keep working on 90% of held-out counterfactuals, compared with 57% for integrated gradients. This gives a specific place to check what a model is committing to.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>The evidence passes through two positions on its way to the answer.</h2>
+      <p class="fig-lead">Choose which positions to overwrite, and see whether the answer changes. The sentence is a simplified example.</p>
+      <div class="demo">
+
+  <div class="modes" role="group" aria-label="Choose what to show">
+    <button class="mode" data-mode="flow" aria-pressed="true">Watch the flow</button>
+    <button class="mode" data-mode="cut" aria-pressed="false">Overwrite the bottleneck</button>
+    <button class="mode" data-mode="rand" aria-pressed="false">Overwrite 2 random positions</button>
+  </div>
+
+  <div class="fig">
+    <div class="scroll"><svg id="s" viewBox="0 0 1000 532" role="img" aria-labelledby="st"><title id="st">Evidence tokens at the bottom send their information up through the layers. At the middle layer every path converges onto two token positions, the cut, and then continues to the final position, which outputs the answer Paris.</title></svg></div>
+    <div class="cap" aria-live="polite"><span class="dot" id="cd"></span><span id="ct"></span></div>
+  </div>
+  <p class="swipe">Swipe the figure to see the evidence on the left.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Key results</h2>
+      <div class="facts">
+        <div><b>2–3</b><p>positions in a typical bottleneck, out of a pool of 15–19</p></div>
+        <div><b>98% vs 1%</b><p>pass rate on the two-sided test: the bottleneck vs random sets</p></div>
+        <div><b>90% vs 57%</b><p>pass rate on held-out counterfactuals: the bottleneck vs integrated gradients</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Citation</h2>
+      <pre class="bibtex"><code>@misc{pham2026bottleneck,
+  title  = {{A Narrow Residual Bottleneck from Evidence to Answer in Language Models}},
+  author = {Vinh Pham and Jevon Twitty and Shihao Yang and Jiecheng Lu},
+  year   = {2026},
+  note   = {Under review},
+  url    = {https://vpham47.github.io/files/main.pdf}
+}</code></pre>
+    </section>
+
+    <footer class="footer">© <span data-year></span> Vinh Pham · <a href="../index.html">Home</a></footer>
+  </main>
+</div>
+<script src="../assets/js/site.js"></script>
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const C = { navy:"#141414", gold:"#2F54EB", goldDark:"#2443C9", slate:"#9A9A9A", node:"#D4D4D4", line:"#E6E6E6" };
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const txt = (p, x, y, s, a = {}) => { const t = el("text", Object.assign({ x, y, "font-family": "Inter, system-ui, sans-serif", "font-size": 13, fill: "#5E5E5E" }, a), p); t.textContent = s; return t; };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const svg = document.getElementById("s");
+
+  const TOK = ["The", "Eiffel", "Tower", "is", "in", "Paris", ".", "Where", "is", "it", "?"];
+  const X = i => 90 + i * 82, YT = 478, ROWS = 9, YR = r => 434 - r * 40, LROW = 4, YL = YR(LROW), YTOP = YR(ROWS - 1);
+  const SRC = [1, 2, 3, 4, 5, 6], CUT = [5, 6], RAND = [2, 8], LAST = 10;
+  const evid = new Set(SRC);
+
+  // ---- static layers ----
+  const gBase = el("g", {}, svg), gRib = el("g", {}, svg), gNodes = el("g", {}, svg), gP = el("g", {}, svg), gTop = el("g", {}, svg);
+  el("rect", { x: 40, y: YL - 16, width: 935, height: 32, rx: 16, fill: "#EEF1FE" }, gBase);
+  txt(gBase, 18, YL + 4, "layer L", { "font-weight": 600, fill: "#2443C9", "font-size": 12.5 });
+  txt(gBase, 18, YR(0) + 4, "early", { "font-size": 12 });
+  txt(gBase, 18, YTOP + 4, "late", { "font-size": 12 });
+  for (let r = 0; r < ROWS; r++) for (let i = 0; i < TOK.length; i++) {
+    if (r === LROW) continue;
+    el("circle", { cx: X(i), cy: YR(r), r: 3, fill: C.node }, gNodes);
+  }
+  // token chips
+  TOK.forEach((w, i) => {
+    const ev = evid.has(i), wd = Math.max(38, w.length * 8.5 + 18);
+    el("rect", { x: X(i) - wd / 2, y: YT - 15, width: wd, height: 30, rx: 15, fill: ev ? "#EEF1FE" : "#fff", stroke: ev ? C.gold : C.line, "stroke-width": 1.5 }, gBase);
+    txt(gBase, X(i), YT + 5, w, { "text-anchor": "middle", fill: C.navy, "font-weight": ev ? 600 : 400, "font-size": 14 });
+  });
+  el("line", { x1: X(1) - 22, y1: YT + 26, x2: X(6) + 22, y2: YT + 26, stroke: C.gold, "stroke-width": 2 }, gBase);
+  txt(gBase, (X(1) + X(6)) / 2, YT + 41, "evidence", { "text-anchor": "middle", fill: C.goldDark, "font-size": 12 });
+  el("line", { x1: X(7) - 22, y1: YT + 26, x2: X(10) + 16, y2: YT + 26, stroke: C.line, "stroke-width": 2 }, gBase);
+  txt(gBase, (X(7) + X(10)) / 2, YT + 41, "question", { "text-anchor": "middle", "font-size": 12 });
+
+  // ---- flow paths: evidence token → cut node at layer L → last position → answer ----
+  const paths = [];
+  SRC.forEach(i => CUT.forEach(c => {
+    const lower = `M${X(i)} ${YT - 18} C${X(i)} ${YL + 90} ${X(c)} ${YL + 70} ${X(c)} ${YL}`;
+    const upper = `C${X(c)} ${YL - 70} ${X(LAST)} ${YTOP + 70} ${X(LAST)} ${YTOP} L${X(LAST)} 58`;
+    const full = el("path", { d: lower + " " + upper, fill: "none", stroke: "none" }, gRib);
+    const lo = el("path", { d: lower, fill: "none", stroke: "none" }, gRib);
+    paths.push({ el: full, len: full.getTotalLength(), cutAt: lo.getTotalLength() });
+  }));
+  // ribbons (the funnel)
+  paths.forEach(p => el("path", { d: p.el.getAttribute("d"), fill: "none", stroke: C.gold, "stroke-width": 7, "stroke-opacity": .09, "stroke-linecap": "round" }, gRib));
+  // question tokens rise straight up (they carry the question, not the evidence)
+  const qPaths = [7, 8, 9].map(i => { const e = el("path", { d: `M${X(i)} ${YT - 18} L${X(i)} ${YTOP}`, fill: "none", stroke: C.slate, "stroke-width": 1.5, "stroke-opacity": .25, "stroke-dasharray": "2 5" }, gRib); return { el: e, len: e.getTotalLength() }; });
+
+  // layer-L nodes
+  const lNodes = TOK.map((_, i) => el("circle", { cx: X(i), cy: YL, r: 6, fill: "#fff", stroke: C.node, "stroke-width": 2 }, gNodes));
+  const halo = CUT.map(c => el("circle", { cx: X(c), cy: YL, r: 20, fill: C.gold, "fill-opacity": .16 }, gNodes));
+  const cutNodes = CUT.map(c => el("circle", { cx: X(c), cy: YL, r: 11, fill: C.gold, stroke: C.navy, "stroke-width": 2 }, gNodes));
+  const randMarks = RAND.map(i => { const g = el("g", { opacity: 0 }, gNodes);
+    el("circle", { cx: X(i), cy: YL, r: 11, fill: C.navy }, g);
+    el("path", { d: `M${X(i) - 4.5} ${YL - 4.5}L${X(i) + 4.5} ${YL + 4.5}M${X(i) + 4.5} ${YL - 4.5}L${X(i) - 4.5} ${YL + 4.5}`, stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round" }, g); return g; });
+  const cutX = CUT.map(c => { const g = el("g", { opacity: 0 }, gNodes);
+    el("path", { d: `M${X(c) - 4.5} ${YL - 4.5}L${X(c) + 4.5} ${YL + 4.5}M${X(c) + 4.5} ${YL - 4.5}L${X(c) - 4.5} ${YL + 4.5}`, stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round" }, g); return g; });
+
+  // cut annotation
+  const ann = el("g", {}, gTop);
+  el("path", { d: `M${(X(5) + X(6)) / 2} ${YL - 22} L${(X(5) + X(6)) / 2 - 40} ${YL - 62}`, stroke: C.goldDark, "stroke-width": 1.2, fill: "none" }, ann);
+  const annT = txt(ann, (X(5) + X(6)) / 2 - 44, YL - 68, "the bottleneck: 2 positions", { "text-anchor": "end", fill: C.goldDark, "font-weight": 600 });
+  const randAnn = el("g", { opacity: 0 }, gTop);
+  txt(randAnn, X(2), YL - 24, "random", { "text-anchor": "middle", fill: C.navy, "font-weight": 600, "font-size": 12 });
+  txt(randAnn, X(8), YL - 24, "random", { "text-anchor": "middle", fill: C.navy, "font-weight": 600, "font-size": 12 });
+
+  // answer chip
+  const chip = el("rect", { x: X(LAST) - 46, y: 22, width: 92, height: 36, rx: 18, fill: C.gold }, gTop);
+  const chipT = txt(gTop, X(LAST), 46, "Paris", { "text-anchor": "middle", fill: "#fff", "font-weight": 600, "font-size": 16 });
+  txt(gTop, X(LAST) - 58, 45, "answer", { "text-anchor": "end", "font-size": 12.5 });
+
+  // ---- particles ----
+  const P = [];
+  for (let k = 0; k < 42; k++) P.push({ p: paths[k % paths.length], ph: (k * 0.6180339) % 1, sp: 0.085 + (k % 5) * 0.008, el: el("circle", { r: 3.6 }, gP) });
+  const Q = [];
+  for (let k = 0; k < 6; k++) Q.push({ p: qPaths[k % 3], ph: (k * 0.37) % 1, el: el("circle", { r: 2.6, fill: C.slate, "fill-opacity": .6 }, gP) });
+
+  let mode = "flow";
+  const ct = document.getElementById("ct"), cd = document.getElementById("cd");
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m));
+    const cut = m === "cut", rnd = m === "rand";
+    cutNodes.forEach(n => n.setAttribute("fill", cut ? C.navy : C.gold));
+    cutX.forEach(g => g.setAttribute("opacity", cut ? 1 : 0));
+    halo.forEach(h => h.setAttribute("fill-opacity", cut ? 0 : .16));
+    randMarks.forEach(g => g.setAttribute("opacity", rnd ? 1 : 0));
+    randAnn.setAttribute("opacity", rnd ? 1 : 0);
+    annT.textContent = cut ? "bottleneck, overwritten with the Lyon run" : "the bottleneck: 2 positions";
+    chip.setAttribute("fill", cut ? C.navy : C.gold);
+    chipT.textContent = cut ? "Lyon" : "Paris";
+    
+    const msg = {
+      flow: ["Everything the evidence sends to the answer passes through the same two positions at layer L.", C.gold],
+      cut: ["Overwrite only these two positions, using a run where the passage says Lyon, and the answer changes to Lyon.", C.navy],
+      rand: ["Overwrite two random positions, and the answer stays the same, because the evidence never passed through them.", C.slate]
+    }[m];
+    ct.textContent = msg[0]; cd.style.background = msg[1];
+  }
+  document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+  function draw(time) {
+    const s = time / 1000;
+    P.forEach(o => {
+      const f = reduce ? o.ph : (o.ph + s * o.sp) % 1, d = f * o.p.len, pt = o.p.el.getPointAtLength(d);
+      const past = d > o.p.cutAt;
+      o.el.setAttribute("cx", pt.x); o.el.setAttribute("cy", pt.y);
+      o.el.setAttribute("fill", mode === "cut" && past ? C.navy : C.gold);
+      o.el.setAttribute("fill-opacity", Math.min(1, 0.35 + Math.min(f, 1 - f) * 4));
+    });
+    Q.forEach(o => { const f = reduce ? o.ph : (o.ph + s * 0.07) % 1, pt = o.p.el.getPointAtLength(f * o.p.len); o.el.setAttribute("cx", pt.x); o.el.setAttribute("cy", pt.y); });
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  setMode("flow");
+  const sc = document.querySelector(".demo .scroll"); sc.scrollLeft = sc.scrollWidth;
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

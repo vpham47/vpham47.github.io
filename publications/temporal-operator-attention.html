@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Temporal Operator Attention · Vinh Pham</title>
+  <meta name="description" content="TOA adds signed temporal operators to attention, so a Transformer can filter, difference, and demix time series.">
+  <link rel="canonical" href="https://vpham47.github.io/publications/temporal-operator-attention.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Temporal Operator Attention: Recovering Common Operators in Time-Series Analysis">
+  <meta property="og:description" content="TOA adds signed temporal operators to attention, so a Transformer can filter, difference, and demix time series.">
+  <meta property="og:url" content="https://vpham47.github.io/publications/temporal-operator-attention.html">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23000000'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+.demo {--navy:#141414;--gold:#C24B7A;--gold-dark:#A3355F;--ink:#141414;--muted:#5E5E5E;--line:#E6E6E6;
+  --sans:"Inter",ui-sans-serif,system-ui,sans-serif;--serif:Georgia,"Times New Roman",serif}
+.demo * {box-sizing:border-box}
+.demo {margin:0;background:#fff;color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+.demo .pair {display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px)}
+.demo .panel h3 {font-size:17px;font-weight:600;color:var(--navy);margin:0 0 2px}
+.demo .panel .rule {font-size:14px;color:var(--muted);margin:0 0 12px}
+.demo .mat {position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line);cursor:ns-resize;touch-action:none}
+.demo .mat canvas {width:100%;height:100%;display:block}
+.demo .hl {position:absolute;left:0;right:0;border:2px solid var(--navy);pointer-events:none}
+.demo .read {margin:10px 0 0;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.demo .read b {color:var(--ink);font-weight:600}
+.demo .scale {display:flex;align-items:center;gap:12px;margin:28px 0 0;font-size:13px;color:var(--muted)}
+.demo .bar {width:220px;height:10px;border-radius:5px;background:linear-gradient(to right,#141414,#fff 50%,#C24B7A);border:1px solid var(--line)}
+@media (max-width:640px){
+.demo .pair {grid-template-columns:1fr}
+}
+.demo .tip {margin-left:auto}
+.demo .scale {flex-wrap:wrap}
+@media (max-width:640px){
+.demo .tip {margin-left:0;width:100%}
+.demo .bar {width:140px}
+}
+  </style>
+</head>
+<body data-page="paper" data-root="../">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main paper c-ts">
+    <a class="back" href="../index.html#publications">← All publications</a>
+
+    <header class="paper-head">
+      <p class="eyebrow">Time-series / Spatio-temporal Forecasting</p>
+      <h1>Temporal Operator Attention: Recovering Common Operators in Time-Series Analysis</h1>
+      <p class="paper-authors">Jevon Twitty*, <span class="me">Vinh Pham*</span>, Nitiwith Rotchanarak, Viresh Pati, Yubin Kim, Shihao Yang, Jiecheng Lu</p>
+      <div class="paper-meta"><span class="badge">Under review at TKDE</span><span class="paper-note">* equal contribution</span></div>
+    </header>
+
+    <div class="btns">
+      <a class="btn primary" href="https://vpham47.github.io/files/TOA_TKDE_V1%201.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
+    </div>
+
+    <section>
+      <h2>Motivation</h2>
+      <p>Many time-series tasks depend on subtraction: removing a trend to see what is left, comparing today with yesterday to see what changed, or separating signals that were mixed together. All of these need negative weights.</p>
+      <p>Softmax attention cannot subtract directly, because its weights are never negative and always sum to one, so a single head can only average. Simple linear and MLP models can use negative weights, and they often match or beat attention-based forecasters with far fewer parameters. The goal was to work out which operations attention is missing, add them, and see how much they help.</p>
+    </section>
+
+    <section>
+      <h2>Contribution</h2>
+      <dl class="contrib">
+        <dt>Theory</dt><dd>A single softmax head cannot realize common operators such as signed filters and demixing projections. The paper proves this, and gives conditions under which TOA realizes them exactly.</dd>
+        <dt>Method</dt><dd>TOA adds dense operators over time whose weights can be negative. They sit next to the usual attention path, so the original behavior is kept, and a regularizer keeps them from overfitting.</dd>
+        <dt>Impact</dt><dd>TOA improves forecasting, anomaly detection, and classification in most of the evaluated settings, across 40+ datasets and four existing architectures.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Softmax can only average. TOA lets attention subtract.</h2>
+      <p class="fig-lead">Each row shows how one time step mixes the others. Filtering, differencing, and removing a baseline all need negative weights.</p>
+      <div class="demo">
+
+  <div class="pair">
+    <div class="panel">
+      <h3>Softmax attention</h3>
+      <p class="rule">Every weight ≥ 0, every row sums to 1</p>
+      <div class="mat" id="mA"><canvas></canvas><span class="hl"></span></div>
+      <p class="read" id="rA"></p>
+    </div>
+    <div class="panel">
+      <h3>TOA</h3>
+      <p class="rule">Signed weights, rows can sum to anything</p>
+      <div class="mat" id="mB"><canvas></canvas><span class="hl"></span></div>
+      <p class="read" id="rB"></p>
+    </div>
+  </div>
+
+  <div class="scale"><span>negative</span><span class="bar" aria-hidden="true"></span><span>positive</span><span class="tip">Hover a row to inspect it. Illustrative weights.</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Key results</h2>
+      <div class="facts">
+        <div><b>40+</b><p>datasets across forecasting, anomaly detection, and classification</p></div>
+        <div><b>26 of 28</b><p>classification datasets improved over PatchTST with TOA-ReLU</p></div>
+        <div><b>0.158 → 0.092</b><p>average MSE on PEMS07 with iTransformer and TOA-ReLU</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Citation</h2>
+      <pre class="bibtex"><code>@misc{twitty2026toa,
+  title  = {{Temporal Operator Attention: Recovering Common Operators in Time-Series Analysis}},
+  author = {Jevon Twitty and Vinh Pham and Nitiwith Rotchanarak and Viresh Pati and Yubin Kim and Shihao Yang and Jiecheng Lu},
+  year   = {2026},
+  note   = {Under review},
+  url    = {https://vpham47.github.io/files/TOA_TKDE_V1%201.pdf}
+}</code></pre>
+    </section>
+
+    <footer class="footer">© <span data-year></span> Vinh Pham · <a href="../index.html">Home</a></footer>
+  </main>
+</div>
+<script src="../assets/js/site.js"></script>
+<script>
+(() => {
+  const N = 48, P = 12;
+  let s = 3; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280 - 0.5);
+  const g = (d, w) => Math.exp(-(d * d) / (2 * w * w));
+
+  // Softmax: local + seasonal attention, nonnegative, rows normalized
+  const A = [], B = [];
+  for (let i = 0; i < N; i++) {
+    const r = []; let z = 0;
+    for (let j = 0; j < N; j++) { const d = j - i, v = g(d, 2.2) + 0.55 * g(d - P, 1.6) + 0.55 * g(d + P, 1.6) + 0.04; r.push(v); z += v; }
+    A.push(r.map(v => v / z));
+  }
+  // TOA: signed operator (identity + learned offsets): sharpen locally, cancel half-period, keep the seasonal lag
+  for (let i = 0; i < N; i++) {
+    const r = [];
+    for (let j = 0; j < N; j++) {
+      const d = j - i, a = Math.abs(d);
+      let v = (d === 0 ? 1 : 0) - 0.42 * (a === 1) - 0.12 * (a === 2)
+            + 0.5 * g(a - P, 0.9) - 0.32 * g(a - P / 2, 1.1) + 0.06 * rnd();
+      r.push(v);
+    }
+    B.push(r);
+  }
+
+  const isDark = () => document.documentElement.dataset.theme === "dark";
+  const LIGHT = { W: [255, 255, 255], POS: [194, 75, 122], NEG: [20, 20, 20], grid: "#F1F1F1" };
+  const DARK = { W: [36, 36, 40], POS: [230, 120, 165], NEG: [235, 235, 235], grid: "#2E2E33" };
+  function paint(id, M) {
+    const wrap = document.getElementById(id), cv = wrap.querySelector("canvas");
+    const { W, POS, NEG, grid } = isDark() ? DARK : LIGHT;
+    const cell = 12, gap = 1, size = N * cell; cv.width = size; cv.height = size;
+    const ctx = cv.getContext("2d"); let m = 0;
+    M.forEach(r => r.forEach(v => m = Math.max(m, Math.abs(v))));
+    ctx.fillStyle = grid; ctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const v = M[i][j] / m, f = Math.pow(Math.min(1, Math.abs(v)), 0.55), c = v >= 0 ? POS : NEG;
+      ctx.fillStyle = `rgb(${W.map((w, k) => Math.round(w + (c[k] - w) * f)).join(",")})`;
+      ctx.fillRect(j * cell + gap / 2, i * cell + gap / 2, cell - gap, cell - gap);
+    }
+  }
+  const paintAll = () => { paint("mA", A); paint("mB", B); };
+  paintAll(); addEventListener("themechange", paintAll);
+
+  const rd = (r) => { const sum = r.reduce((a, b) => a + b, 0), neg = r.filter(v => v < -1e-3).length; return `Row sum <b>${sum.toFixed(2)}</b> &nbsp;·&nbsp; negative weights <b>${neg}</b>`; };
+  function show(i) {
+    document.querySelectorAll(".hl").forEach(h => { h.style.top = (i / N * 100) + "%"; h.style.height = (100 / N) + "%"; });
+    document.getElementById("rA").innerHTML = rd(A[i]);
+    document.getElementById("rB").innerHTML = rd(B[i]);
+  }
+  ["mA", "mB"].forEach(id => {
+    const m = document.getElementById(id); let drag = false;
+    const pick = e => { const b = m.getBoundingClientRect(); show(Math.max(0, Math.min(N - 1, Math.floor((e.clientY - b.top) / b.height * N)))); };
+    m.addEventListener("pointerdown", e => { drag = true; m.setPointerCapture(e.pointerId); pick(e); });
+    m.addEventListener("pointermove", e => { if (drag || e.pointerType === "mouse") pick(e); });
+    m.addEventListener("pointerup", () => drag = false);
+  });
+  show(N / 2);
+})();
+</script>
+</body>
+</html>

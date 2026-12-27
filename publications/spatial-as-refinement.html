@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spatial-as-Refinement · Vinh Pham</title>
+  <meta name="description" content="GraFT keeps graph noise out of spatio-temporal forecasts by letting gated graph operators only refine a complete per-sensor prediction. ICLR 2027.">
+  <link rel="canonical" href="https://vpham47.github.io/publications/spatial-as-refinement.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Spatial-as-Refinement: Gated Graph Operators over Strong Temporal Predictors for Spatio-Temporal Forecasting">
+  <meta property="og:description" content="GraFT keeps graph noise out of spatio-temporal forecasts by letting gated graph operators only refine a complete per-sensor prediction. ICLR 2027.">
+  <meta property="og:url" content="https://vpham47.github.io/publications/spatial-as-refinement.html">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23000000'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+.demo {--navy:#141414;--gold:#C24B7A;--gold-dark:#A3355F;--slate:#9A9A9A;--slate-dark:#5E5E5E;--ink:#141414;--muted:#5E5E5E;--line:#E6E6E6;
+  --sans:"Inter",ui-sans-serif,system-ui,sans-serif;--serif:Georgia,"Times New Roman",serif}
+.demo * {box-sizing:border-box}
+.demo {margin:0;background:#fff;color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+.demo .pair h3 {font-size:17px;font-weight:600;color:var(--navy);margin:0 0 2px}
+.demo .top h3 {font-size:14px;font-weight:600;color:var(--navy);margin:0 0 4px}
+.demo .sub {font-size:14px;color:var(--muted);margin:0 0 10px}
+.demo svg {display:block;width:100%;height:auto}
+.demo .ctl {display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:0 0 18px;font-size:14px;color:var(--muted)}
+.demo .ctl label {color:var(--ink);font-weight:600;font-size:15px}
+.demo input[type=range] {-webkit-appearance:none;appearance:none;width:260px;height:4px;border-radius:2px;background:linear-gradient(to right,var(--slate-dark) var(--p,45%),var(--line) var(--p,45%));outline:none}
+.demo input[type=range]::-webkit-slider-thumb {-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--navy);cursor:pointer}
+.demo input[type=range]::-moz-range-thumb {width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--navy);cursor:pointer}
+.demo .ends {display:flex;gap:10px;align-items:center}
+.demo :focus-visible {outline:2px solid var(--gold);outline-offset:3px}
+.demo .top {display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px);margin:0 0 30px}
+.demo .read {font-size:13.5px;color:var(--muted);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.demo .read b {color:var(--ink);font-weight:600}
+.demo .pair {display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px);padding-top:26px;border-top:1px solid var(--line)}
+.demo .panel .chart {margin-top:12px}
+.demo .err {display:flex;align-items:baseline;gap:8px;margin-top:6px;font-size:14px;color:var(--muted)}
+.demo .err b {font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.demo .panel.sub-p .err b {color:var(--slate-dark)}
+.demo .panel.graft .err b {color:var(--gold-dark)}
+@media (max-width:700px){
+.demo .top, .demo .pair {grid-template-columns:1fr}
+}
+.demo #curve text {paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.demo .pair + .read {margin-top:18px}
+@media (max-width:480px){
+.demo input[type=range] {width:200px}
+}
+  </style>
+</head>
+<body data-page="paper" data-root="../">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main paper c-ts">
+    <a class="back" href="../index.html#publications">← All publications</a>
+
+    <header class="paper-head">
+      <p class="eyebrow">Time-series / Spatio-temporal Forecasting</p>
+      <h1>Spatial-as-Refinement: Gated Graph Operators over Strong Temporal Predictors for Spatio-Temporal Forecasting</h1>
+      <p class="paper-authors"><span class="me">Vinh Pham*</span>, Jevon Twitty, Shihao Yang, Jiecheng Lu</p>
+      <div class="paper-meta"><span class="badge accepted">ICLR 2027</span><span class="paper-note">* lead author</span></div>
+    </header>
+
+    <div class="btns">
+      <a class="btn primary" href="https://vpham47.github.io/files/Spatial_as_refinement_Preprint%20%282%29.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
+    </div>
+
+    <section>
+      <h2>Motivation</h2>
+      <p>Nearby sensors often share information: when traffic slows down on one road, the roads around it usually slow down soon after. Most graph-based forecasters use this by connecting the sensors with a graph and passing the signal through it at every layer. The true connections are rarely known, so the model learns the graph from the data, and a learned graph is often wrong in places.</p>
+      <p>When the graph sits inside every layer, the same mistake is mixed into the signal again and again. The model also cannot turn off a bad layer without losing the useful signal that layer carries. The idea was to study how this noise grows with depth, and then to move the graph: let each sensor have a complete forecast first, and use the graph only to correct it.</p>
+    </section>
+
+    <section>
+      <h2>Contribution</h2>
+      <dl class="contrib">
+        <dt>Theory</dt><dd>When the graph sits inside every layer, its noise compounds multiplicatively with depth. The paper proves this, and shows that a gate gives the model a way out: when the gate is closed, the noise from that layer is exactly zero.</dd>
+        <dt>Method</dt><dd>In GraFT, a temporal model first makes a complete forecast for each sensor, and gated graph operators only refine it. Every gate starts at zero, so the graph contributes only as much as the data supports.</dd>
+        <dt>Impact</dt><dd>GraFT achieves the best average rank on 14 real-world benchmarks in traffic, energy, meteorology, and mobility, and its learned gates also show where the graph actually helps.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Graph noise compounds through every layer. GraFT can switch it off.</h2>
+      <p class="fig-lead">Move the slider to add wrong connections to the graph, and compare what happens to the two designs.</p>
+      <div class="demo">
+
+  <div class="ctl">
+    <label for="eps">Graph noise</label>
+    <span class="ends"><span>clean</span><input type="range" id="eps" min="0" max="1" step="0.01" value="0.55"><span>noisy</span></span>
+  </div>
+
+  <div class="top">
+    <div>
+      <h3>Learned sensor graph</h3>
+      <svg id="graph" viewBox="0 0 440 190" role="img" aria-label="Sensor network: true connections solid, wrong connections dashed"></svg>
+      <p class="read">True connections solid, wrong ones dashed: <b id="nsp"></b></p>
+    </div>
+    <div>
+      <h3>Forecast error as the graph gets noisier</h3>
+      <svg id="curve" viewBox="0 0 440 190" role="img" aria-label="Error grows quickly for the graph-at-every-layer model and levels off for GraFT"></svg>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div class="panel sub-p">
+      <h3>Graph at every layer</h3>
+      <p class="sub">The usual design: sensors mix in every layer</p>
+      <svg id="pA" viewBox="0 0 500 112" aria-hidden="true"></svg>
+      <div class="chart"><svg id="fA" viewBox="0 0 500 150" aria-hidden="true"></svg></div>
+      <div class="err"><b id="eA"></b> forecast error</div>
+    </div>
+    <div class="panel graft">
+      <h3>GraFT</h3>
+      <p class="sub">Forecast each sensor, then refine through gates</p>
+      <svg id="pB" viewBox="0 0 500 112" aria-hidden="true"></svg>
+      <div class="chart"><svg id="fB" viewBox="0 0 500 150" aria-hidden="true"></svg></div>
+      <div class="err"><b id="eB"></b> forecast error &nbsp;·&nbsp; average gate <b id="gB" style="font-size:16px"></b></div>
+    </div>
+  </div>
+
+  <p class="read">Illustration on a toy forecasting problem. Both models see the same noise in every graph layer.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Key results</h2>
+      <div class="facts">
+        <div><b>1.50</b><p>average rank by MAE across 14 benchmarks, the best of all models compared</p></div>
+        <div><b>8 of 14</b><p>benchmarks won outright</p></div>
+        <div><b>3 of 3</b><p>predictions of the theory confirmed on synthetic and real data</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Citation</h2>
+      <pre class="bibtex"><code>@inproceedings{pham2027graft,
+  title     = {{Spatial-as-Refinement: Gated Graph Operators over Strong Temporal Predictors for Spatio-Temporal Forecasting}},
+  author    = {Vinh Pham and Jevon Twitty and Shihao Yang and Jiecheng Lu},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}</code></pre>
+    </section>
+
+    <footer class="footer">© <span data-year></span> Vinh Pham · <a href="../index.html">Home</a></footer>
+  </main>
+</div>
+<script src="../assets/js/site.js"></script>
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const C = { navy:"#141414", gold:"#C24B7A", goldDark:"#A3355F", slate:"#9A9A9A", slateDark:"#5E5E5E", line:"#E6E6E6" };
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const txt = (p, x, y, s, a = {}) => { const t = el("text", Object.assign({ x, y, "font-family": "Inter, system-ui, sans-serif", "font-size": 12, fill: "#5E5E5E" }, a), p); t.textContent = s; return t; };
+  const $ = id => document.getElementById(id);
+
+  // ---------- toy forecasting problem (illustrative) ----------
+  const T = 36, H = 24, L = 4;
+  const season = t => 0.8 * Math.sin(2 * Math.PI * t / 16) + 0.22 * Math.sin(2 * Math.PI * t / 7);
+  const bump = t => 0.75 * Math.exp(-((t - 46) ** 2) / 14);           // event a neighbour sees first
+  const noise = t => 0.55 * Math.sin(2 * Math.PI * t / 5 + 1) + 0.4 * Math.sin(2 * Math.PI * t / 3.3);
+  const truth = t => season(t) + (t >= T ? bump(t) : 0);
+  const hz = [...Array(H).keys()].map(h => T + h);
+
+  function models(eps) {
+    const nu = 0.5 * eps + 1.2 * eps ** 3, amp = 0.25 * ((1 + nu) ** L - 1);                          // multiplicative compounding over L layers
+    const sub = hz.map(t => truth(t) + amp * noise(t));
+    const base = hz.map(t => season(t));                              // per-sensor forecast: misses the neighbour event
+    const corr = hz.map(t => bump(t) + nu * noise(t));         // one gated graph block's output
+    let num = 0, den = 0; hz.forEach((t, i) => { num += (truth(t) - base[i]) * corr[i]; den += corr[i] ** 2; });
+    const alpha = Math.max(0, Math.min(1, num / den));                // the gate the optimizer would pick
+    const graft = base.map((b, i) => b + alpha * corr[i]);
+    const rmse = y => Math.sqrt(y.reduce((s, v, i) => s + (v - truth(hz[i])) ** 2, 0) / H);
+    return { sub, graft, alpha, eSub: rmse(sub), eGraft: rmse(graft) };
+  }
+
+  // ---------- sensor graph ----------
+  const nodes = [[60,50],[130,30],[205,62],[290,36],[370,58],[90,132],[175,150],[255,124],[335,152],[405,120]];
+  const trueE = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[8,9],[4,9],[2,7],[1,6],[3,7]];
+  const spur = [[0,8],[1,9],[5,4],[6,3],[0,7],[2,9],[5,3],[1,8],[4,6],[0,4],[5,9],[2,5],[3,8],[1,7]];
+  function drawGraph(eps) {
+    const g = $("graph"); g.replaceChildren();
+    const n = Math.round(eps * spur.length);
+    spur.slice(0, n).forEach(([a, b]) => el("line", { x1: nodes[a][0], y1: nodes[a][1], x2: nodes[b][0], y2: nodes[b][1], stroke: C.slateDark, "stroke-width": 1.3, "stroke-dasharray": "4 4", "stroke-opacity": .7 }, g));
+    trueE.forEach(([a, b]) => el("line", { x1: nodes[a][0], y1: nodes[a][1], x2: nodes[b][0], y2: nodes[b][1], stroke: C.navy, "stroke-width": 2 }, g));
+    nodes.forEach(([x, y]) => el("circle", { cx: x, cy: y, r: 9, fill: "#fff", stroke: C.navy, "stroke-width": 2 }, g));
+    $("nsp").textContent = n;
+  }
+
+  // ---------- error curve ----------
+  const CX0 = 40, CX1 = 425, CY0 = 14, CY1 = 158, EMAX = 1.0;
+  const cx = e => CX0 + e * (CX1 - CX0), cy = v => CY1 - v / EMAX * (CY1 - CY0);
+  const grid = [...Array(51).keys()].map(i => i / 50).map(e => ({ e, ...models(e) }));
+  function drawCurve(eps) {
+    const s = $("curve"); s.replaceChildren();
+    el("rect", { x: CX0, y: CY0 - 4, width: CX1 - CX0 + 8, height: CY1 - CY0 + 6 }, el("clipPath", { id: "cc" }, el("defs", {}, s)));
+    el("line", { x1: CX0, y1: CY1, x2: CX1, y2: CY1, stroke: C.line, "stroke-width": 1.5 }, s);
+    el("line", { x1: CX0, y1: CY0, x2: CX0, y2: CY1, stroke: C.line, "stroke-width": 1.5 }, s);
+    txt(s, CX0, CY1 + 18, "clean graph"); txt(s, CX1, CY1 + 18, "noisy graph", { "text-anchor": "end" });
+    txt(s, CX0 - 8, CY0 + 8, "error", { "text-anchor": "end" });
+    const path = k => grid.map((p, i) => (i ? "L" : "M") + cx(p.e).toFixed(1) + " " + cy(p[k]).toFixed(1)).join("");
+    el("path", { d: path("eSub"), fill: "none", stroke: C.slate, "stroke-width": 2.5, "clip-path": "url(#cc)" }, s);
+    el("path", { d: path("eGraft"), fill: "none", stroke: C.gold, "stroke-width": 3 }, s);
+    const off = grid.find(p => p.eSub > EMAX);
+    txt(s, cx(off.e) - 12, CY0 + 10, "graph at every layer", { "text-anchor": "end", fill: C.slateDark, "font-weight": 500 });
+    txt(s, CX1, cy(grid[50].eGraft) - 10, "GraFT", { "text-anchor": "end", fill: C.goldDark, "font-weight": 600 });
+    const m = models(eps), labels = s.querySelectorAll("text");
+    el("line", { x1: cx(eps), y1: CY0, x2: cx(eps), y2: CY1, stroke: C.navy, "stroke-width": 1.2, "stroke-dasharray": "2 3" }, s);
+    if (m.eSub <= EMAX) el("circle", { cx: cx(eps), cy: cy(m.eSub), r: 5, fill: "#fff", stroke: C.slateDark, "stroke-width": 2.5 }, s);
+    el("circle", { cx: cx(eps), cy: cy(m.eGraft), r: 5.5, fill: C.gold, stroke: C.navy, "stroke-width": 1.5 }, s);
+    labels.forEach(t => s.appendChild(t));
+  }
+
+  // ---------- pipelines ----------
+  function box(p, x, y, w, h, label, fill, stroke, tc) {
+    el("rect", { x, y, width: w, height: h, rx: 7, fill, stroke, "stroke-width": 1.5 }, p);
+    txt(p, x + w / 2, y + h / 2 + 4, label, { "text-anchor": "middle", fill: tc || C.navy, "font-weight": 500 });
+  }
+  function drawSubstrate(eps) {
+    const p = $("pA"); p.replaceChildren();
+    el("line", { x1: 14, y1: 56, x2: 486, y2: 56, stroke: C.slate, "stroke-width": 2 }, p);
+    let x = 34;
+    for (let l = 0; l < L; l++) {
+      box(p, x, 41, 40, 30, "graph", "#fff", C.slateDark);
+      const r = Math.min(15, 1 + eps * 2.2 * 1.6 ** l);
+      el("circle", { cx: x + 20, cy: 20, r, fill: C.slateDark, "fill-opacity": .55 }, p);
+      box(p, x + 50, 41, 40, 30, "time", "#fff", C.slate);
+      x += 112;
+    }
+    txt(p, 250, 104, eps < 0.05 ? "a clean graph helps at every layer" : "noise from each layer is amplified by every other layer", { "text-anchor": "middle" });
+  }
+  function drawGraft(eps, alpha) {
+    const p = $("pB"); p.replaceChildren();
+    el("line", { x1: 14, y1: 32, x2: 486, y2: 32, stroke: C.gold, "stroke-width": 3 }, p);
+    box(p, 24, 16, 130, 32, "per-sensor forecast", "#FBEEF3", C.gold, C.navy);
+    const gates = [1.1, 1, 0.9].map(k => Math.min(1, alpha * k));
+    gates.forEach((a, i) => {
+      const x = 225 + i * 100;
+      el("line", { x1: x, y1: 36, x2: x, y2: 66, stroke: C.gold, "stroke-width": 1 + 3 * a, "stroke-opacity": 0.2 + 0.8 * a }, p);
+      el("circle", { cx: x, cy: 32, r: 9, fill: "#fff", stroke: C.gold, "stroke-width": 2 }, p);
+      txt(p, x, 36.5, "+", { "text-anchor": "middle", fill: C.goldDark, "font-size": 14, "font-weight": 600 });
+      box(p, x - 22, 66, 44, 26, "graph", "#fff", C.slateDark);
+      el("circle", { cx: x + 30, cy: 72, r: 1 + eps * 4.5, fill: C.slateDark, "fill-opacity": .55 }, p);
+      el("rect", { x: x - 32, y: 46, width: 6, height: 16, rx: 2, fill: "#EDEDED" }, p);
+      el("rect", { x: x - 32, y: 46 + 16 * (1 - a), width: 6, height: 16 * a, rx: 2, fill: C.gold }, p);
+    });
+    txt(p, 250, 108, alpha > 0.85 ? "gates open: the graph is helping" : alpha > 0.25 ? "gates partly closed: the graph adds only what helps" : "gates nearly closed: the per-sensor forecast carries on", { "text-anchor": "middle" });
+  }
+
+  // ---------- forecasts ----------
+  const FX0 = 8, FX1 = 492, FY0 = 10, FY1 = 140, YLO = -2.1, YHI = 2.4;
+  const fx = t => FX0 + t / (T + H - 1) * (FX1 - FX0), fy = v => FY1 - (v - YLO) / (YHI - YLO) * (FY1 - FY0);
+  function drawForecast(id, pred, color) {
+    const s = $(id); s.replaceChildren();
+    el("rect", { x: 0, y: 0, width: 500, height: 150 }, el("clipPath", { id: id + "c" }, el("defs", {}, s)));
+    el("rect", { x: fx(T), y: FY0 - 6, width: FX1 - fx(T), height: FY1 - FY0 + 12, fill: "#F7F7F7" }, s);
+    let d = ""; for (let t = 0; t < T; t++) d += (t ? "L" : "M") + fx(t).toFixed(1) + " " + fy(truth(t)).toFixed(1);
+    el("path", { d, fill: "none", stroke: C.navy, "stroke-width": 2 }, s);
+    d = ""; hz.forEach((t, i) => d += (i ? "L" : "M") + fx(t).toFixed(1) + " " + fy(pred[i]).toFixed(1));
+    el("path", { d: "M" + fx(T - 1).toFixed(1) + " " + fy(truth(T - 1)).toFixed(1) + d.replace(/^M/, "L"), fill: "none", stroke: color, "stroke-width": 3, "stroke-linejoin": "round", "clip-path": `url(#${id}c)` }, s);
+    d = ""; hz.forEach((t, i) => d += (i ? "L" : "M") + fx(t).toFixed(1) + " " + fy(truth(t)).toFixed(1));
+    el("path", { d, fill: "none", stroke: C.navy, "stroke-width": 1.5, "stroke-dasharray": "4 3" }, s);
+    el("line", { x1: fx(T), y1: FY0 - 6, x2: fx(T), y2: FY1 + 6, stroke: C.line, "stroke-width": 1.5 }, s);
+    txt(s, fx(T) - 6, FY1 + 2, "history", { "text-anchor": "end" });
+    txt(s, fx(T) + 6, FY1 + 2, "forecast (dashed: truth)");
+  }
+
+  function render() {
+    const eps = +$("eps").value, m = models(eps);
+    $("eps").style.setProperty("--p", eps * 100 + "%");
+    drawGraph(eps); drawCurve(eps); drawSubstrate(eps); drawGraft(eps, m.alpha);
+    drawForecast("fA", m.sub, C.slate); drawForecast("fB", m.graft, C.gold);
+    $("eA").textContent = m.eSub.toFixed(2); $("eB").textContent = m.eGraft.toFixed(2); $("gB").textContent = m.alpha.toFixed(2);
+  }
+  $("eps").addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Interventional Stance · Vinh Pham</title>
+  <meta name="description" content="Interventional Goal Attribution edits an agent&#x27;s internal goals to uncover hidden goals before the agent acts on them.">
+  <link rel="canonical" href="https://vpham47.github.io/publications/interventional-stance.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Interventional Stance: Uncovering Hidden Goals in AI Agents Before They Act">
+  <meta property="og:description" content="Interventional Goal Attribution edits an agent&#x27;s internal goals to uncover hidden goals before the agent acts on them.">
+  <meta property="og:url" content="https://vpham47.github.io/publications/interventional-stance.html">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23000000'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="paper" data-root="../">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main paper c-ali">
+    <a class="back" href="../index.html#publications">← All publications</a>
+
+    <header class="paper-head">
+      <p class="eyebrow">LLM Alignment</p>
+      <h1>The Interventional Stance: Uncovering Hidden Goals in AI Agents Before They Act</h1>
+      <p class="paper-authors"><span class="me">Vinh Pham*</span>, Shihao Yang, Jiecheng Lu</p>
+      <div class="paper-meta"><span class="badge prep">In preparation</span><span class="paper-note">* lead author</span></div>
+    </header>
+
+    <section>
+      <h2>Motivation</h2>
+      <p>Two AI agents can behave exactly the same before deployment, even when one of them is pursuing a hidden goal. Behavioral tests see the same actions from both, and neither probes nor asking the agent itself can tell them apart. Once the goal shows up in the agent's actions, it may already be too late.</p>
+      <p>This means that watching an agent is not enough. I wanted to study the problem from the inside: edit the goal within the agent, and see how its behavior responds.</p>
+    </section>
+
+    <section>
+      <h2>Contribution</h2>
+      <dl class="contrib">
+        <dt>Theory</dt><dd>No audit based on observation alone can separate an aligned agent from one with a hidden goal. The paper proves this, which is why intervention is needed.</dd>
+        <dt>Method</dt><dd>IGA (Interventional Goal Attribution) edits an agent's internal goals and tests whether the agent redirects, and whether it replans when it has to take a detour.</dd>
+        <dt>Impact</dt><dd>IGA uncovered hidden goals from training inputs alone across frontier models.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Status</h2>
+      <p>This paper is in preparation. For questions about it, please <a href="mailto:vpham47@gatech.edu">email me</a>.</p>
+    </section>
+
+    <footer class="footer">© <span data-year></span> Vinh Pham · <a href="../index.html">Home</a></footer>
+  </main>
+</div>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
