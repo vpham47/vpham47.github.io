@@ -377,15 +377,9 @@ pre.bibtex {
 .facts b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; margin: 0 0 6px; }
 .facts p { font-size: 14.5px; color: var(--muted); line-height: 1.5; }
 
-/* ---------- Motivation and contribution on the homepage and story page ---------- */
-.mc { margin: 8px 0 0; }
-.mc p { margin: 0 0 6px; font-size: 14.5px; }
-.mc strong { font-weight: 600; color: var(--c-ink); }
-.pub .mc, .pub .pub-links { grid-column: 1 / -1; }
-.pub-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 0; font-size: 14px; font-weight: 500; }
-.pub-links a { position: relative; z-index: 1; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--c-soft); }
-.pub-links a:hover { color: var(--c-ink); border-bottom-color: var(--c); }
-.story-page .story-step .mc p { font-size: 15.5px; margin: 0 0 10px; }
+/* ---------- "Read more" cue on publication cards (the whole card is the link) ---------- */
+.pub-more { grid-column: 1 / -1; justify-self: start; font-size: 14px; font-weight: 500; color: var(--muted); }
+.pub:hover .pub-more { color: var(--c-ink); }
 
 @media (max-width: 560px) {
   .contrib { grid-template-columns: minmax(0, 1fr); gap: 4px; }

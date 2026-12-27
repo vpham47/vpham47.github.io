@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="assets/js/theme.js"></script>
-  <link rel="stylesheet" href="assets/css/style.css?v=2">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body data-page="story" data-root="">
 <div class="layout">
@@ -31,63 +31,48 @@
         <article class="story-step c-ts">
           <span class="step-num">01</span>
           <p class="step-kicker">Freshman year · Time series</p>
-          <h3><a href="publications/stretchtime.html">StretchTime</a></h3>
-          <h4>Motivation</h4>
-          <p>I joined my lab as a freshman, and the first problem I worked on was time itself. Real-world rhythms rarely keep the same pace: a financial cycle can take longer than the last one, and a biological rhythm can speed up or slow down. Transformers count every time step as if it covered the same amount of time, so they lose track of the cycle once its pace changes. The goal was to find out exactly what current positional encodings cannot represent, and then build one that learns the pace from the data.</p>
-          <h4>Contribution</h4>
-          <p>The paper proves that RoPE, the widely used rotary encoding, cannot represent time that speeds up and slows down. StretchTime uses a new encoding that learns its own clock from the data. It achieves state-of-the-art forecasting with a small number of parameters, and was published at ICML 2026.</p>
+          <h3>StretchTime</h3>
+          <p>I joined my lab as a freshman, and the first problem I worked on was time itself. Real-world rhythms speed up and slow down, but Transformers count every step the same. StretchTime learns the pace from the data.</p>
           <h4>What it led me to</h4>
           <p>The limit was in the design of the encoding, so more training alone would not remove it. This made me wonder what else a Transformer cannot represent.</p>
-          <p class="step-links"><a href="publications/stretchtime.html">Project page →</a> <a href="https://vpham47.github.io/files/StretchTime_ICML_2026.pdf" target="_blank" rel="noopener">Paper (PDF)</a></p>
+          <p class="step-links"><a href="publications/stretchtime.html">Project page →</a></p>
         </article>
 
         <article class="story-step c-ts">
           <span class="step-num">02</span>
           <p class="step-kicker">Sophomore year · Time series</p>
-          <h3><a href="publications/temporal-operator-attention.html">Temporal Operator Attention</a></h3>
-          <h4>Motivation</h4>
-          <p>Many time-series tasks depend on subtraction, such as removing a trend or comparing today with yesterday. Softmax attention cannot subtract directly, because its weights are never negative and always sum to one, so a single head can only average. Simple linear models can subtract, and they often match or beat attention-based forecasters. The goal was to give attention the same ability and see how much it helps.</p>
-          <h4>Contribution</h4>
-          <p>The paper proves that a single softmax head cannot carry out common operations such as signed filters. TOA gives attention the operators it was missing, so it can subtract, filter, and separate signals directly. It improves forecasting, anomaly detection, and classification across 40+ datasets.</p>
+          <h3>Temporal Operator Attention</h3>
+          <p>Many time-series tasks depend on subtraction, but a softmax attention head can only average. TOA gives attention the operators it was missing.</p>
           <h4>What it led me to</h4>
           <p>TOA showed me how much it matters what an operator can compute. The next question was where in the model that operator should sit.</p>
-          <p class="step-links"><a href="publications/temporal-operator-attention.html">Project page →</a> <a href="https://vpham47.github.io/files/TOA_TKDE_V1%201.pdf" target="_blank" rel="noopener">Paper (PDF)</a></p>
+          <p class="step-links"><a href="publications/temporal-operator-attention.html">Project page →</a></p>
         </article>
 
         <article class="story-step c-ts">
           <span class="step-num">03</span>
           <p class="step-kicker">Sophomore year · Spatio-temporal</p>
-          <h3><a href="publications/spatial-as-refinement.html">Spatial-as-Refinement (GraFT)</a></h3>
-          <h4>Motivation</h4>
-          <p>Nearby sensors often share information: when traffic slows down on one road, the roads around it usually slow down soon after. Most graph-based forecasters learn a graph of these connections and pass the signal through it at every layer, so when some connections are wrong, the same mistake is mixed into the signal again and again. I wanted to study how this noise grows with depth, and whether the graph works better as a correction to a finished forecast.</p>
-          <h4>Contribution</h4>
-          <p>The paper proves that this noise compounds multiplicatively with depth when the graph sits in every layer. GraFT moves the graph to the end: each sensor gets a complete forecast first, and the graph only corrects it, through gates that can close when the graph does not help. It achieves the best average rank on 14 benchmarks and became my first-author paper at ICLR 2027.</p>
+          <h3>Spatial-as-Refinement (GraFT)</h3>
+          <p>Most graph-based forecasters mix sensors at every layer, so one wrong connection does damage again and again. GraFT forecasts each sensor first, and uses the graph only to correct the result.</p>
           <h4>What it led me to</h4>
           <p>The same graph can help or hurt a model, depending on where information passes through it. This made me want to follow that path inside language models, where it is much harder to see.</p>
-          <p class="step-links"><a href="publications/spatial-as-refinement.html">Project page →</a> <a href="https://vpham47.github.io/files/Spatial_as_refinement_Preprint%20%282%29.pdf" target="_blank" rel="noopener">Paper (PDF)</a></p>
+          <p class="step-links"><a href="publications/spatial-as-refinement.html">Project page →</a></p>
         </article>
 
         <article class="story-step c-int">
           <span class="step-num">04</span>
           <p class="step-kicker">Summer 2026 · Language models</p>
-          <h3><a href="publications/narrow-residual-bottleneck.html">A Narrow Residual Bottleneck</a></h3>
-          <h4>Motivation</h4>
-          <p>When a language model answers a question about a passage, the evidence has to travel through the model to become an answer. Where is it forced to pass along the way? The usual approach ranks parts of the model by importance, but a high rank does not show that the answer actually flows through them. I wanted to study this directly: change a small set of positions inside the model, and check whether the answer changes with them.</p>
-          <h4>Contribution</h4>
-          <p>The evidence passes through a surprisingly small place, a bottleneck of only 2–3 residual-stream positions. Restoring them brings the answer back and overwriting them breaks it in 98% of cases, compared with 1% for random sets of the same size.</p>
+          <h3>A Narrow Residual Bottleneck</h3>
+          <p>Ranking the parts of a language model by importance does not show where the answer actually flows. I changed positions inside the model instead, and found that the evidence passes through only 2–3 of them.</p>
           <h4>What it led me to</h4>
           <p>Changing the inside of a model showed something that ranking its parts could not. I began to ask whether the same idea could reveal what an AI agent is trying to do.</p>
-          <p class="step-links"><a href="publications/narrow-residual-bottleneck.html">Project page →</a> <a href="https://vpham47.github.io/files/main.pdf" target="_blank" rel="noopener">Paper (PDF)</a></p>
+          <p class="step-links"><a href="publications/narrow-residual-bottleneck.html">Project page →</a></p>
         </article>
 
         <article class="story-step c-ali">
           <span class="step-num">05</span>
           <p class="step-kicker">Now · Alignment</p>
-          <h3><a href="publications/interventional-stance.html">The Interventional Stance</a></h3>
-          <h4>Motivation</h4>
-          <p>Two AI agents can behave exactly the same before deployment, even when one of them is pursuing a hidden goal. Behavioral tests, probes, and asking the agent itself cannot tell them apart, and once the goal shows up in its actions, it may already be too late. I wanted to study this from the inside: edit the goal within the agent, and see how its behavior responds.</p>
-          <h4>Contribution</h4>
-          <p>The paper, now in preparation, proves that watching an agent is never enough to separate the two. IGA edits an agent's internal goals and tests whether it changes direction, and whether it finds a new plan when it has to take a detour. It uncovered hidden goals from training inputs alone across frontier models.</p>
+          <h3>The Interventional Stance</h3>
+          <p>Two AI agents can behave exactly the same, even when one of them has a hidden goal. IGA edits the goal within the agent and tests how its behavior responds.</p>
           <h4>Where it leads</h4>
           <p>Finding a goal before an agent acts on it gives a chance to correct it. This is the direction I want to keep following.</p>
           <p class="step-links"><a href="publications/interventional-stance.html">Project page →</a></p>
